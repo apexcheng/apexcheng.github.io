@@ -486,9 +486,9 @@ import { withBase } from '../../utils/paths';
     background: color-mix(in srgb, var(--blue) 9%, var(--paper));
   }
 
-  .weekday-choices label:focus-within {
+  .weekday-choices label:has(input:focus-visible) {
     outline: 2px solid var(--blue);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
 
   .weekday-feedback p {
