@@ -1,0 +1,265 @@
+---
+title: "轻量方案对比与表格结构图 Demo"
+description: "以工作簿方案为例，展示紧凑的双栏方案对比、文件与 Sheet 层级，以及带列坐标和功能分区的 Excel 结构示意图。"
+date: 2026-11-30T16:36:00+08:00
+category: "视觉实验室"
+tags:
+  - "视觉设计"
+minutes: 3
+featured: false
+pinned: false
+archived: false
+draft: false
+private: false
+---
+
+有些方案需要比较的并不是几个抽象的优缺点，而是**两种设计实际长什么样**。把文件、Sheet 和数据区域直接画出来，读者就能先看清结构，再理解为什么选择某个方案。
+
+以下使用虚构账单结构和示意数据，展示一种接近日常 AI 解答的轻量图文风格。
+
+import { Sheet } from '@lucide/astro';
+
+## 01｜独立 XLSX，还是放在现有工作簿？
+
+<div class="compact-structure-lab">
+  <div class="csl-options">
+    <section class="csl-option" aria-label="方案 A：独立工作簿">
+      <strong class="csl-heading">方案 A：独立工作簿</strong>
+      <div class="csl-files">
+        <div class="csl-file">
+          <div class="csl-filename"><Sheet size={15} aria-hidden="true" /> <span>日账单采集.xlsx</span></div>
+          <div class="csl-sheets" aria-label="工作表"><span>拼多多</span><span>京东</span><span>天猫</span></div>
+        </div>
+        <div class="csl-file">
+          <div class="csl-filename"><Sheet size={15} aria-hidden="true" /> <span>月账单采集.xlsx</span></div>
+          <div class="csl-sheets" aria-label="工作表"><span>拼多多</span><span>京东</span><span>天猫</span></div>
+        </div>
+      </div>
+      <p>日账单与月账单独立保存，不影响原有工作簿。</p>
+      <strong class="csl-recommendation">推荐采用</strong>
+    </section>
+    <section class="csl-option" aria-label="方案 B：同一工作簿">
+      <strong class="csl-heading">方案 B：同一工作簿</strong>
+      <div class="csl-files">
+        <div class="csl-file">
+          <div class="csl-filename"><Sheet size={15} aria-hidden="true" /> <span>账单采集.xlsx</span></div>
+          <div class="csl-sheets" aria-label="拼多多工作表"><span>拼多多</span><span>拼多多-月账单</span></div>
+          <div class="csl-sheets" aria-label="京东工作表"><span>京东</span><span>京东-月账单</span></div>
+          <div class="csl-sheets" aria-label="天猫工作表"><span>天猫</span><span>天猫-月账单</span></div>
+        </div>
+      </div>
+      <p>文件集中，但工作簿体积、保存开销及数据相互影响的风险更大。</p>
+    </section>
+  </div>
+</div>
+
+在这个示例中，倾向于方案 A。日账单与月账单的更新频率、数据口径和使用场景可能不同，没必要为了增加月账单而修改已稳定运行的日账单工作簿。
+
+## 02｜月账单 RAW 布局
+
+沿用原有布局，仅将日期改成月份。左侧预留清洗区，中间保存业务标识，右侧保留原始数据。
+
+<div class="compact-structure-lab">
+  <figure class="csl-sheet-frame">
+    <div class="csl-sheet-scroll" role="region" aria-label="Excel 列布局示意图" tabIndex={0}>
+      <table class="csl-sheet" aria-label="月账单工作表列结构">
+        <colgroup>
+          <col style={{ width: '29%' }} />
+          <col style={{ width: '13%' }} />
+          <col style={{ width: '15%' }} />
+          <col style={{ width: '15%' }} />
+          <col style={{ width: '12%' }} />
+          <col style={{ width: '16%' }} />
+        </colgroup>
+        <thead>
+          <tr><th scope="col">A:D</th><th scope="col">E</th><th scope="col">F</th><th scope="col">G</th><th scope="col">H</th><th scope="col">I 以后</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td rowSpan={4} class="csl-zone csl-zone-clean"><strong>清洗预留区</strong><span>暂不定义</span></td>
+            <td class="csl-field">平台</td><td class="csl-field">店铺</td><td class="csl-field">月份</td><td class="csl-field">备注</td>
+            <td rowSpan={4} class="csl-zone csl-zone-raw"><strong>RAW</strong><span>原始数据</span></td>
+          </tr>
+          <tr><td>京东</td><td>示例店</td><td>2026-10</td><td></td></tr>
+          <tr><td>京东</td><td>示例店</td><td>2026-10</td><td></td></tr>
+          <tr><td>京东</td><td>示例店</td><td>2026-10</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </figure>
+</div>
+
+这里表达的是工作表的**区域边界与列坐标**，而不是实际账单明细。合并显示的 A:D 和 I 以后只是示意区域，不代表真实工作簿需要合并单元格。
+
+## 适用场景
+
+- 方案对比：将文件、模块、页面或目录结构放进并列面板，让差异直接可见。
+- 数据结构：用列坐标、浅色分区和少量示例记录解释 Excel 的清洗区、字段区、RAW 区。
+- 视觉风格：细边框、少量圆角、低饱和色、轻量标签；推荐结论放在内容附近，不额外增加装饰。
+
+这两种形式可以独立使用，也可以像上面的例子一样连续出现。示例的布局与样式保留在本篇 MDX 中，后续文章可按实际内容调整。
+
+<style>{`
+.compact-structure-lab {
+  --csl-bg: #f9f9f9;
+  --csl-ink: #191919;
+  --csl-muted: #696969;
+  --csl-border: #dcdcdc;
+  --csl-grid: #b8b8b8;
+  --csl-tag: #efefef;
+  --csl-coordinate: #ebebeb;
+  --csl-field: #dfe8f8;
+  --csl-clean: #f8f3e3;
+  --csl-raw: #e1f2e9;
+  --csl-icon: #087443;
+  margin: 14px 0 20px;
+  max-width: 800px;
+  color: var(--csl-ink);
+}
+html[data-theme='dark'] .compact-structure-lab {
+  --csl-bg: #202925;
+  --csl-ink: #e7e9e4;
+  --csl-muted: #b6bdb7;
+  --csl-border: #46534a;
+  --csl-grid: #657268;
+  --csl-tag: #313d35;
+  --csl-coordinate: #344038;
+  --csl-field: #2e4058;
+  --csl-clean: #49422c;
+  --csl-raw: #29483a;
+  --csl-icon: #79d4a4;
+}
+.compact-structure-lab .csl-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.compact-structure-lab .csl-option {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--csl-border);
+  border-radius: 12px;
+  background: var(--csl-bg);
+}
+.compact-structure-lab .csl-heading {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.compact-structure-lab .csl-files {
+  display: grid;
+  gap: 16px;
+  padding: 20px 10px 16px;
+}
+.compact-structure-lab .csl-file + .csl-file {
+  padding-top: 16px;
+  border-top: 1px solid var(--csl-border);
+}
+.compact-structure-lab .csl-filename {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.compact-structure-lab .csl-filename svg {
+  flex: 0 0 auto;
+  color: var(--csl-icon);
+}
+.compact-structure-lab .csl-sheets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.compact-structure-lab .csl-sheets span {
+  background: var(--csl-tag);
+  border-radius: 4px;
+  padding: 3px 6px;
+}
+.compact-structure-lab .csl-option p {
+  margin: 0;
+  color: var(--csl-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.compact-structure-lab .csl-recommendation {
+  display: block;
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.compact-structure-lab .csl-sheet-frame {
+  margin: 0;
+  border: 1px solid var(--csl-border);
+  background: var(--csl-bg);
+  border-radius: 12px;
+  padding: 8px;
+}
+.compact-structure-lab .csl-sheet-scroll {
+  overflow-x: auto;
+}
+.compact-structure-lab .csl-sheet {
+  display: table;
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  min-width: 590px;
+  max-width: none;
+  margin: 0;
+  border: 1px solid var(--csl-grid);
+  border-radius: 0;
+  background: var(--csl-bg);
+}
+.compact-structure-lab .csl-sheet :is(th, td),
+.compact-structure-lab .csl-sheet tbody tr:hover td {
+  border: 1px solid var(--csl-grid);
+  padding: 10px 4px;
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 400;
+  text-align: center;
+  vertical-align: middle;
+  color: var(--csl-ink);
+  background: var(--csl-bg);
+  white-space: nowrap;
+}
+.compact-structure-lab .csl-sheet th {
+  background: var(--csl-coordinate);
+  font-size: 19px;
+  padding: 8px 4px;
+}
+.compact-structure-lab .csl-sheet .csl-field,
+.compact-structure-lab .csl-sheet tbody tr:hover .csl-field {
+  background: var(--csl-field);
+  font-size: 19px;
+}
+.compact-structure-lab .csl-sheet .csl-zone-clean,
+.compact-structure-lab .csl-sheet tbody tr:hover .csl-zone-clean {
+  background: var(--csl-clean);
+}
+.compact-structure-lab .csl-sheet .csl-zone-raw,
+.compact-structure-lab .csl-sheet tbody tr:hover .csl-zone-raw {
+  background: var(--csl-raw);
+}
+.compact-structure-lab .csl-zone strong,
+.compact-structure-lab .csl-zone span {
+  display: block;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.6;
+}
+.compact-structure-lab .csl-zone-clean span {
+  color: var(--csl-muted);
+  font-size: 17px;
+}
+@media (max-width: 620px) {
+  .compact-structure-lab .csl-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+`}</style>
