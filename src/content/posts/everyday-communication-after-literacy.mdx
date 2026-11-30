@@ -1,13 +1,13 @@
 ---
-title: "一则体检通知里的歧义，如何变成 AI 的「事实」？"
-description: "逐句拆解两条体检通知，看看「但是」放错了哪里、身份证要求为什么有歧义，以及 AI 怎么把一句含糊的话变成一条确定指令。"
+title: "我们真的读懂了语言吗？"
+description: "从一则体检通知和一道星期推理题，谈语言表达、语义理解与逻辑推理，以及这些能力在 AI 时代的重要性。"
 date: 2026-11-18T11:04:00+08:00
-updated: 2026-11-18T11:32:00+08:00
+updated: 2026-11-30T16:05:00+08:00
 category: "生活与思考"
 tags:
   - "职场观察"
   - "人工智能"
-minutes: 8
+minutes: 13
 featured: false
 pinned: false
 archived: false
@@ -16,6 +16,12 @@ private: false
 ---
 
 import { withBase } from '../../utils/paths';
+
+每个字都认识，并不意味着我们已经读懂了整句话。一则看似简单的工作通知，可能没有把行动条件说清楚；一道只需要数两天的星期推理题，也可能因为对一句话的不同理解而得到不同答案。
+
+这两个例子分别从表达者和接收者的角度说明，语言理解是逻辑推理和行动的前提。即使不使用 AI，这也是日常沟通中值得练习的能力。
+
+## 01 / 表达的歧义：一则体检通知
 
 工作群里先通知大家下去体检，请带好身份证。过了一会儿，又通知「没带身份证的今天一起体检」。如果你刚好没带身份证，现在下楼能办吗？
 
@@ -32,9 +38,9 @@ import { withBase } from '../../utils/paths';
   <figcaption>工作群原截图，钉钉姓名已打码。</figcaption>
 </figure>
 
-## 一、逐句分析
+### 一、逐句分析
 
-### 第一条消息
+#### 第一条消息
 
 <blockquote class="checkup-quote">
   <p>@所有人 需要体检的同事可以下去体检了 <mark>请带好身份证</mark></p>
@@ -42,7 +48,7 @@ import { withBase } from '../../utils/paths';
 
 这句话很清楚。对象是**需要体检的同事**，行动是**可以下去体检了**，携带要求是**带好身份证**。收到通知的人有理由照这个要求准备。至于现场有没有例外，第一条没有提到。
 
-### 第二条消息
+#### 第二条消息
 
 <blockquote class="checkup-quote">
   <p>@所有人 有需要体检的同事 <mark>但是没带身份证的今天一起体检了哈</mark>，明天保健所没时间安排 请知悉</p>
@@ -50,7 +56,7 @@ import { withBase } from '../../utils/paths';
 
 这条消息有三个地方值得拆开看。
 
-### 1.「但是」使用不当
+#### 1.「但是」使用不当
 
 「但是」表示转折。小学语文里常见的写法是这样的。
 
@@ -63,19 +69,19 @@ import { withBase } from '../../utils/paths';
 
 把对象先说完整，句子就顺了。「**需要体检但没带身份证的同事，今天也一起体检。**」这里的「但」连着「需要体检」和「没带身份证」，整段一起限定这次要通知的是哪批人。
 
-### 2.「没带身份证的」指的是谁？
+#### 2.「没带身份证的」指的是谁？
 
 「没带身份证的」省略了后面的「同事」。结合上下文，最自然的理解是「需要体检、同时又没带身份证的同事」。但原句把「需要体检」放在前半句，后半句只留下「没带身份证的」，需要读者自己把这两个条件拼起来。
 
 如果单独转发后半句，接收者还可能问，是前面提到的那批体检人员，还是另有一批没带身份证的同事？写成「需要体检但没带身份证的同事」，人员范围就能从这一句话里直接读出来。
 
-### 3.「今天一起体检了」没说清身份证怎么办
+#### 3.「今天一起体检了」没说清身份证怎么办
 
 即使把语序和对象都改清楚，读者还是会问**没带身份证，到底能不能办体检？**
 
 「今天一起体检」交代的是当天的安排。「明天保健所没时间安排」解释了为什么是今天。现场凭什么办理、能不能无证办理，是另一项条件。这是整条通知里最影响行动、也最需要补的一句话。
 
-## 二、到底要不要带身份证？
+### 二、到底要不要带身份证？
 
 <div class="checkup-table checkup-table--requirements">
 
@@ -91,7 +97,7 @@ import { withBase } from '../../utils/paths';
 
 所以，手上有身份证的同事，可以照第一条通知带上。手上没有的，最省事的问法是「我今天没带身份证，现在下楼能直接办体检吗？」一句话就问到了接下来要做的决定。
 
-## 三、真正的沟通异常在哪里？
+### 三、真正的沟通异常在哪里？
 
 <aside class="checkup-point">
   <p>补发通知给了新安排，却没有交代新安排是否改变了原来的身份证要求。</p>
@@ -101,7 +107,7 @@ import { withBase } from '../../utils/paths';
 
 这类问题在补发通知时尤其常见。接收者会把后一句当成对前一句的补充，也会试着从里面找例外。**只要新消息涉及原来那条要求，就值得花一句话交代原要求还是否适用。** 发通知的人给出明确条件，收到通知的人在缺条件时问一个具体问题，都能省掉来回猜的工夫。
 
-## 四、怎样表达才没有歧义？
+### 四、怎样表达才没有歧义？
 
 下面三种写法分别适用于三种已经掌握的信息。发之前先核实是哪一种。
 
@@ -122,11 +128,11 @@ import { withBase } from '../../utils/paths';
 
 第三种也能发。把已经确定的安排告诉该行动的人，把正在确认的事交代清楚。这样，大家知道现在该做什么，也知道下一条消息要等什么。
 
-## 五、这种问题到了 AI 里会变成什么？
+### 五、这种问题到了 AI 里会变成什么？
 
 人读到第二条时，可以停下来问一句。AI 如果负责把群消息整理成摘要、执行指令或者下次能查到的记录，也会遇到同一个缺口。风险出现在它选了一种读法，写成确定结论，后来的人或系统又直接拿这个结论来用。
 
-### 1. 对应的概念
+#### 1. 对应的概念
 
 <div class="checkup-table checkup-table--concepts">
 
@@ -143,7 +149,7 @@ import { withBase } from '../../utils/paths';
 
 前面几项回答的是「原话这个地方怎么理解」。后面几项回答的是「这句话被转述、记录、复用以后出现了什么影响」。
 
-### 2. 从两条原话到一条错误指令
+#### 2. 从两条原话到一条错误指令
 
 <ol class="checkup-stages">
   <li><strong>输入存在歧义</strong><p>AI 看到「请带好身份证」，也看到「没带身份证的今天一起体检」。它没有拿到保健所对无证办理的答复。</p></li>
@@ -154,7 +160,7 @@ import { withBase } from '../../utils/paths';
 
 最值得关注的是第三步。歧义如果跟着原话传下去，接收者还有可能发现需要确认。**一旦摘要把猜测写成了事实，后面的人甚至不知道那里曾经有个问题。** 这就是从歧义传播走向上下文污染的过程。
 
-### 3. AI Agent 应该保留什么？
+#### 3. AI Agent 应该保留什么？
 
 如果 AI Agent 要根据消息做事，比如整理通知、写入知识库或转发给同事，就要保留信息的确认状态。**猜出来的意思要标明。新通知是否改变旧要求还不清楚时，先保留两条原话，问清楚再更新规则。** 可以从这四种情况判断。
 
@@ -168,6 +174,141 @@ import { withBase } from '../../utils/paths';
 如果要为这类做法取个总名，可以叫「**上下文完整性管理**」。意思是让一条消息经过总结、转述或记忆以后，事实仍然是事实，推测仍然能看出是推测，原本没回答的问题也还在。
 
 这件事在用 AI 之前就成立。原通知里最有用的补充只有一句「没带身份证能不能办」。能在发出去之前发现对方会追问这一句，就已经是在练习怎样把话说清楚。
+
+## 02 / 理解的偏差：一道星期推理题
+
+第一节的问题是，表达者没有明确交代一个影响行动的条件。接下来这道题则从接收者的角度出发：在开始推理之前，我们究竟是怎样理解题目里的那句话的？
+
+### 先做一道题
+
+<fieldset class="weekday-quiz">
+  <legend>如果昨天是明天的话就好了，这样今天就周五了，句中的今天是周几？</legend>
+  <div class="weekday-choices">
+    <label><input type="radio" name="weekday-choice" value="A" /> A：周三</label>
+    <label><input type="radio" name="weekday-choice" value="B" /> B：周四</label>
+    <label><input type="radio" name="weekday-choice" value="C" /> C：周五</label>
+    <label><input type="radio" name="weekday-choice" value="D" /> D：周日</label>
+  </div>
+  <div class="weekday-feedback" role="status">
+    <p class="weekday-correct">按题目的通常读法，D 正确：周日。</p>
+    <p class="weekday-other">按题目的通常读法，答案是 D：周日。往下看，为什么周三看起来也有道理？</p>
+  </div>
+</fieldset>
+
+这里真正值得讨论的不是答案本身，而是「如果昨天是明天」究竟意味着什么。
+
+### 为什么周日和周三会产生争议？
+
+先采用通常的读法，把「昨天是明天」理解为「**把现实中的昨天当成假设情境中的明天**」。
+
+假设现实中的今天是周日，昨天就是周六。把周六当成假设中的明天，那么在这个假设里，今天就是周五，正好符合题目的条件。
+
+<figure class="weekday-diagram">
+  <figcaption><strong>原题：如果昨天是明天</strong><br />周六：现实中的昨天 → 假设中的明天</figcaption>
+  <div class="weekday-grid-wrap">
+    <table>
+      <thead><tr><th scope="col">参照系</th><th scope="col">周五</th><th scope="col">周六</th><th scope="col">周日</th><th scope="col">周一</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">现实</th><td>—</td><td class="weekday-anchor">昨天</td><td class="weekday-real">今天</td><td>明天</td></tr>
+        <tr><th scope="row">假设</th><td class="weekday-result">今天</td><td class="weekday-anchor">明天</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>现实中的今天是<strong>周日</strong>；假设中的今天是<strong>周五</strong>。</p>
+</figure>
+
+为什么有的人会得到周三？他们可能是这样想的：假设今天是周三，明天就是周四。如果把周四当成昨天，那么今天不就是周五了吗？
+
+这个推理本身没有算错。但再看看它采用的前提：「**把现实中的明天当成假设情境中的昨天**」。这对应的是另一道题——如果明天是昨天。
+
+<figure class="weekday-diagram">
+  <figcaption><strong>反向理解：如果明天是昨天</strong><br />周四：现实中的明天 → 假设中的昨天</figcaption>
+  <div class="weekday-grid-wrap">
+    <table>
+      <thead><tr><th scope="col">参照系</th><th scope="col">周二</th><th scope="col">周三</th><th scope="col">周四</th><th scope="col">周五</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">现实</th><td>昨天</td><td class="weekday-real">今天</td><td class="weekday-anchor">明天</td><td>—</td></tr>
+        <tr><th scope="row">假设</th><td>—</td><td>—</td><td class="weekday-anchor">昨天</td><td class="weekday-result">今天</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>现实中的今天是<strong>周三</strong>；假设中的今天仍然是<strong>周五</strong>。</p>
+</figure>
+
+两种推理都能得到假设中的周五，却不是依据同一个前提。前者把时间参照点向前移动两天，后者则向后移动两天（以日历上的先后顺序理解，前者更早，后者更晚）。
+
+### 「昨天是明天」为什么不能随意反过来？
+
+关键在于**把哪一个时间作为原来的对象，又把它当作哪个假设中的时间**。
+
+「把 A 当成 B」与「把 B 当成 A」是两种不同的操作。举个更容易理解的例子：把普通员工当作主管来安排工作，与把主管当作普通员工来安排工作，含义显然不同。
+
+不过，原题里的「是」并不天然具有这种单向性。数学中的等号是对称的；如果两个词的参照系已经确定，交换等号两侧并不会改变等式。这里的差别在于，自然语言没有明说哪个时间词属于现实、哪个属于假设。通常的读法是先给出现实中的对象，再赋予它假设中的角色。
+
+因此，在通常的语用解释下，答案是周日。如果希望题目只有一种明确的解释，可以将它改写为：
+
+> 假设现实中的昨天，在另一个时间参照系中恰好是明天，而那个参照系中的今天是周五。那么现实中的今天是周几？
+
+这样既保留了题目的推理过程，也明确了方向和两个参照系。
+
+### 这属于语文、语言学，还是逻辑学？
+
+在基础教育中，它可以归入语文阅读理解与逻辑思维的交叉问题。在专业领域，还可以用几个具体概念解释：
+
+<div class="checkup-table checkup-table--concepts">
+
+| 概念 | 在这道题中的体现 |
+| --- | --- |
+| **语义学**（Semantics） | 研究词语和句子表达的含义，例如「昨天是明天」表达了什么关系。 |
+| **语用学**（Pragmatics） | 根据上下文理解说话者想表达的意思，例如如何把这句话解释为一个方向明确的假设。 |
+| **时间指示**（Temporal Deixis） | 「昨天」「今天」「明天」不是固定的日期，它们依赖说话或假设所采用的时间参照点。 |
+| **反事实条件句**（Counterfactual Conditional） | 设想与现实不同的情境，然后在这个情境中推导结果。 |
+| **形式逻辑**（Formal Logic） | 确定前提后，按一致的规则推导结论。 |
+
+</div>
+
+如果连「昨天」和「明天」各自属于哪个参照系都没有弄清楚，那么后面的推理即使正确，也可能回答了另一道题。
+
+### 当 AI 正确执行了错误理解的指令
+
+这种问题并不只存在于推理题中。举一个假设的工作场景：
+
+> 将测试环境的数据同步到正式环境。
+
+这条指令有一个非常重要的方向：数据从测试环境流向正式环境。
+
+<div class="weekday-transfer">
+  <div>
+    <strong>正确理解</strong>
+    <div class="weekday-flow"><span>测试环境</span><b aria-label="同步到">→</b><span>正式环境</span></div>
+  </div>
+  <div>
+    <strong>方向理解错误</strong>
+    <div class="weekday-flow"><span>测试环境</span><b aria-label="同步自">←</b><span>正式环境</span></div>
+  </div>
+</div>
+
+如果 AI 将方向理解反了，即使 SQL 语句正确、接口调用成功、同步程序没有报错，也可能把正式环境的数据反向写进测试环境，覆盖原本的测试数据。这只是一个用于说明方向错误的假设例子，并不是实际发生过的事故。
+
+同样，方向理解正确，也不代表它已经具备执行条件。例如，是否允许覆盖正式数据、同步哪些数据、是否需要先备份，仍然要根据任务的真实要求确定。
+
+<aside class="checkup-point">
+  <p>执行的正确性，不能弥补理解的错误。</p>
+</aside>
+
+把两个案例放在一起看，一则通知缺少明确的行动条件，一道推理题则需要明确时间词的参照系。两者都提醒我们：在信息从表达变成行动之前，还有几个不能跳过的环节。
+
+<div class="weekday-chain">
+  <div><strong>语言表达</strong><span>有没有把意思说清楚？</span></div>
+  <span aria-hidden="true">↓</span>
+  <div><strong>语言理解</strong><span>有没有读懂原本的意思？</span></div>
+  <span aria-hidden="true">↓</span>
+  <div><strong>逻辑推理</strong><span>有没有依据正确的前提推导？</span></div>
+  <span aria-hidden="true">↓</span>
+  <div><strong>决策与执行</strong><span>有没有正确落实结果？</span></div>
+</div>
+
+这些能力并不是为了使用 AI 才值得学习。发通知、读邮件、理解规则、讨论方案，都需要我们准确表达、理解上下文，并在证据不足时区分事实和推测。AI 让这些原本就存在的问题更容易被放大，也让我们更容易看到：真正重要的不只是认识字、会计算，而是理解语言所承载的含义。
 
 <style>{`
   .checkup-evidence {
@@ -293,6 +434,183 @@ import { withBase } from '../../utils/paths';
     .checkup-rewrites > div,
     .checkup-stages {
       grid-template-columns: 1fr;
+    }
+  }
+
+  .weekday-quiz,
+  .weekday-diagram,
+  .weekday-transfer,
+  .weekday-chain {
+    box-sizing: border-box;
+    max-width: 800px;
+    margin: 1.4rem 0;
+  }
+
+  .weekday-quiz {
+    min-width: 0;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  .weekday-quiz legend {
+    max-width: 100%;
+    padding: 0 0.4rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .weekday-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .weekday-choices label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .weekday-choices input {
+    accent-color: var(--blue);
+    flex-shrink: 0;
+  }
+
+  .weekday-choices label:has(input:checked) {
+    border-color: var(--blue);
+    background: color-mix(in srgb, var(--blue) 9%, var(--paper));
+  }
+
+  .weekday-choices label:focus-within {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  .weekday-feedback p {
+    display: none;
+    margin: 0.9rem 0 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .weekday-quiz:has(input[value="D"]:checked) .weekday-correct,
+  .weekday-quiz:has(input:not([value="D"]):checked) .weekday-other {
+    display: block;
+  }
+
+  .weekday-diagram {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  .weekday-diagram figcaption {
+    margin: 0 0 0.8rem;
+    color: var(--ink);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .article-content .weekday-diagram table {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin: 0;
+  }
+
+  .article-content .weekday-diagram :is(th, td) {
+    text-align: center;
+    white-space: normal;
+    padding: 0.5rem 0.2rem;
+    font-size: 0.9rem;
+  }
+
+  .weekday-diagram .weekday-anchor {
+    background: color-mix(in srgb, var(--blue) 12%, var(--paper));
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .weekday-diagram .weekday-real,
+  .weekday-diagram .weekday-result {
+    font-weight: 700;
+    color: var(--blue);
+    box-shadow: inset 0 -2px var(--blue);
+  }
+
+  .weekday-diagram > p {
+    margin: 0.7rem 0 0;
+  }
+
+  .weekday-transfer {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .weekday-transfer > div {
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .weekday-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr);
+    align-items: center;
+    text-align: center;
+    gap: 0.4rem;
+    margin-top: 0.55rem;
+  }
+
+  .weekday-flow span {
+    border: 1px solid var(--line);
+    padding: 0.65rem 0.25rem;
+    border-radius: 6px;
+  }
+
+  .weekday-flow b {
+    color: var(--blue);
+    font-size: 1.3rem;
+  }
+
+  .weekday-chain {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 0.2rem;
+  }
+
+  .weekday-chain > div {
+    display: grid;
+    gap: 0.15rem;
+    width: min(100%, 420px);
+    padding: 0.65rem;
+    box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+
+  .weekday-chain > div span {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .weekday-chain > span {
+    color: var(--blue);
+  }
+
+  @media (max-width: 480px) {
+    .weekday-choices {
+      grid-template-columns: 1fr;
+    }
+
+    .weekday-quiz,
+    .weekday-diagram {
+      padding-inline: 0.6rem;
     }
   }
 `}</style>
