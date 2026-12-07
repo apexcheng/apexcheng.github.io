@@ -14,6 +14,15 @@ describe('prompt library', () => {
     }
   });
 
+  it('keeps the visual brief self-contained and distinct from structural exploration', () => {
+    const brief = promptEntries.find((entry) => entry.id === 'saas-product-visual-redesign')!;
+    expect(brief.content).toContain('平台级设计语言');
+    expect(brief.content).toContain('真实浏览器');
+    expect(brief.content).toContain('不修改代码');
+    expect(brief.content).not.toContain(brief.usedCase);
+    expect(brief.content).not.toContain('三套方案');
+  });
+
   it('assigns every prompt to an available category', () => {
     expect(new Set(promptCategories).size).toBe(promptCategories.length);
     expect(promptCategories).toEqual(['业务与架构', '代码与质量', '产品与体验']);
