@@ -16,7 +16,10 @@ describe('prompt library', () => {
 
   it('keeps the visual brief self-contained and distinct from structural exploration', () => {
     const brief = promptEntries.find((entry) => entry.id === 'saas-product-visual-redesign')!;
-    expect(brief.content).toContain('平台级设计语言');
+    expect(brief.content).toContain('当前 App 已认可的实际页面和主题');
+    expect(brief.content).toContain('不强制各 App 采用同一配色');
+    expect(brief.content).toContain('轻量化不等于黑白灰');
+    expect(brief.content).toContain('附属页脱离核心工作区的设计语言时，判该项不通过');
     expect(brief.content).toContain('不因 LOGO 颜色推导界面主题');
     expect(brief.content).toContain('统一视觉语言不等于统一内容布局');
     expect(brief.content).toContain('统一视觉语言不等于所有区域使用相同样式');
