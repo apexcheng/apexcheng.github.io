@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { orderedPromptEntries, promptCategories, promptEntries } from '../src/data/prompts';
 
 describe('prompt library', () => {
-  it('contains 11 reusable prompts with unique identifiers, practice cases and complete text', () => {
-    expect(promptEntries).toHaveLength(11);
-    expect(new Set(promptEntries.map((entry) => entry.id)).size).toBe(11);
+  it('contains 12 reusable prompts with unique identifiers, practice cases and complete text', () => {
+    expect(promptEntries).toHaveLength(12);
+    expect(new Set(promptEntries.map((entry) => entry.id)).size).toBe(12);
     for (const entry of promptEntries) {
       expect(entry.title.length).toBeGreaterThan(5);
       expect(entry.description.length).toBeGreaterThan(10);
@@ -36,7 +36,7 @@ describe('prompt library', () => {
   it('assigns every prompt to an available category', () => {
     expect(new Set(promptCategories).size).toBe(promptCategories.length);
     expect(promptCategories).toEqual(['业务与架构', '代码与质量', '产品与体验']);
-    expect(promptCategories.map((category) => promptEntries.filter((entry) => entry.category === category).length)).toEqual([4, 5, 2]);
+    expect(promptCategories.map((category) => promptEntries.filter((entry) => entry.category === category).length)).toEqual([4, 5, 3]);
     for (const entry of promptEntries) expect(promptCategories).toContain(entry.category);
     for (const category of promptCategories) {
       expect(promptEntries.some((entry) => entry.category === category)).toBe(true);
@@ -52,7 +52,7 @@ describe('prompt library', () => {
     expect(orderedPromptEntries[1].pinned).toBe(true);
     expect(orderedPromptEntries[2].id).toBe('system-execution-flow-explanation');
     expect(orderedPromptEntries[2].pinned).toBe(true);
-    expect(orderedPromptEntries[3].id).toBe('system-function-experience-enhancement');
+    expect(orderedPromptEntries[3].id).toBe('professional-design-judgment');
     expect(orderedPromptEntries[3].pinned).toBeFalsy();
     expect(orderedPromptEntries.filter((entry) => entry.pinned).map((entry) => entry.id)).toEqual(
       promptEntries.filter((entry) => entry.pinned).map((entry) => entry.id),
