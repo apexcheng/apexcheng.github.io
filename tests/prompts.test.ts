@@ -47,10 +47,13 @@ describe('prompt library', () => {
   it('puts pinned prompts first while retaining order for other entries', () => {
     expect(orderedPromptEntries[0].id).toBe('saas-product-visual-redesign');
     expect(orderedPromptEntries[0].pinned).toBe(true);
-    expect(orderedPromptEntries[1].id).toBe('system-execution-flow-explanation');
+    expect(orderedPromptEntries[1].id).toBe('business-simplification-review');
+    expect(orderedPromptEntries[1].title).toBe('系统复杂度与过度设计审查');
     expect(orderedPromptEntries[1].pinned).toBe(true);
-    expect(orderedPromptEntries[2].id).toBe('system-function-experience-enhancement');
-    expect(orderedPromptEntries[2].pinned).toBeFalsy();
+    expect(orderedPromptEntries[2].id).toBe('system-execution-flow-explanation');
+    expect(orderedPromptEntries[2].pinned).toBe(true);
+    expect(orderedPromptEntries[3].id).toBe('system-function-experience-enhancement');
+    expect(orderedPromptEntries[3].pinned).toBeFalsy();
     expect(orderedPromptEntries.filter((entry) => entry.pinned).map((entry) => entry.id)).toEqual(
       promptEntries.filter((entry) => entry.pinned).map((entry) => entry.id),
     );
