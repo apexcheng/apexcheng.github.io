@@ -1,7 +1,8 @@
 ---
 title: "过去是事实，未来才需要预测"
-description: "从一张电商利润表说起，谈谈我们对预测的两种误解。上周已经过去了，为什么还要估算上周的利润？月初做的预测，到了月底又该怎么评价？"
+description: "从一张电商利润表说起，重新认识事实、未知与预测。为什么一笔历史订单仍然包含未来？随着时间推移，事实又如何逐渐取代预测？"
 date: 2026-12-16T11:09:00+08:00
+updated: 2026-12-16T11:34:13+08:00
 category: "经营与数据"
 tags:
   - "利润核算"
@@ -16,90 +17,373 @@ draft: false
 private: false
 ---
 
-## 为什么表格算出来的钱和支付宝不一样？
+## 两种不同的「不知道」
 
-做电商利润表的时候，有人问过我这个问题。
+假设有人问我两个问题。
 
-乍一听，这个质疑很有道理。假如支付宝明明扣了我 100 元，表格里却写着 120 元，多出来的 20 元是哪来的？做表的人当然应该解释清楚。
+<div class="ff-visual ff-questions">
+  <section class="ff-fact">
+    <span class="ff-tag">过去</span>
+    <strong class="ff-question">昨天花了多少钱？</strong>
+    <p>钱已经花出去了，答案可以通过账单查证。</p>
+    <span class="ff-status">事实已经发生</span>
+  </section>
+  <section class="ff-forecast">
+    <span class="ff-tag">未来</span>
+    <strong class="ff-question">明天会花多少钱？</strong>
+    <p>消费行为尚未发生，只能根据现有信息进行推断。</p>
+    <span class="ff-status">结果尚未确定</span>
+  </section>
+</div>
 
-可我在重构这张表的时候，遇到了一个方向刚好相反的问题。
+对于这两个问题，我可能都会回答「不知道」。
 
-别人问我，既然有支付宝账单，为什么表格还算得不一样？
+但这两种不知道，有着本质的区别。
 
-我想问的是，**上周已经过去了，能查到账的那些开销，为什么还要靠猜？**
+昨天的开销已经成为事实，即使我没有查看账单，它也客观存在。明天的开销则取决于尚未发生的事情。
 
-## 一个让我无法接受的利润模型
+**认识过去，需要寻找事实。认识未来，需要进行预测。**
 
-这张表最早用来算抖音商品链接的利润。旧模型先拿上个月的利润率，乘以上周的销售额，估算上周的利润。再用这个结果算出上周的利润率，继续估算最近 7 天的利润。
+这看似是一个简单的道理，但在实际工作中，我们常常混淆两者。
 
-举个假设的例子。上个月利润率是 10%，上周卖了 10 万元。
+## 一笔历史订单中的过去与未来
 
-| 计算过程 | 得到的结果 |
-| --- | --- |
-| 10 万元 × 上月利润率 10% | 上周预计赚了 1 万元 |
-| 上周预计利润 1 万元 ÷ 上周销售额 10 万元 | 上周利润率 10% |
+在重构电商利润模型时，我发现，即使一笔订单发生在上周，它的经济结果也可能尚未确定。
 
-算到这里，我想问一句，**我们究竟从上周学到了什么？**
+假设我们销售了一件价值 100 元的商品，已经消耗 20 元广告费和 5 元快递费，商品已经发出，但买家还没有收货。
 
-先乘以上周销售额，再除以上周销售额，得到的当然还是原来那个数。给它换上“上周利润率”的名字，看起来数据更新了，可即便上周广告费翻了一倍，这个变化也没机会影响计算结果。
+<figure class="ff-visual ff-order">
+  <div class="ff-timeline">
+    <div class="ff-timeline-period ff-fact">
+      <span class="ff-tag">已经发生</span>
+      <div class="ff-events">
+        <span>付款</span><span>推广</span><span>发货</span>
+      </div>
+      <small>可以通过实际数据核实</small>
+    </div>
+    <span class="ff-now">现在</span>
+    <div class="ff-timeline-period ff-forecast">
+      <span class="ff-tag">尚未确定</span>
+      <div class="ff-events">
+        <span>收货情况</span><span>退款情况</span>
+      </div>
+      <small>需要预测后续结果</small>
+    </div>
+  </div>
+  <div class="ff-order-values">
+    <div><span>发货金额</span><strong>¥100</strong><span class="ff-status ff-fact">事实</span></div>
+    <div><span>广告费</span><strong>¥20</strong><span class="ff-status ff-fact">事实</span></div>
+    <div><span>快递费</span><strong>¥5</strong><span class="ff-status ff-fact">事实</span></div>
+    <div><span>最终销售收入</span><strong>待确定</strong><span class="ff-status ff-forecast">预测</span></div>
+  </div>
+  <figcaption>同一笔订单中，已发生的经济事件与尚未确定的结果同时存在。</figcaption>
+</figure>
 
-只要销售额一样，无论上周多花了多少钱去买流量，这套算法给出的利润都一样。哪怕它恰好猜中了某一周的利润，我依然认为这个模型有问题。
+广告费已经消耗，快递费已经支出，这些都是过去发生的经济事件。
 
-## 假如我们也这样算工资
+但买家是否会退款？商家最终能够保留多少销售收入？这些问题的答案仍然取决于未来。
 
-假设 8 月份我领了 5,000 元工资，花了 3,000 元，存下来 2,000 元，存款率是 40%。
+**一笔订单究竟发生在什么时候，与它的全部经济结果是否已经确定，是两个不同的问题。**
 
-9 月 1 日，工资涨到了 6,000 元。按上个月的习惯，我估计这个月能存下 2,400 元。
+因此，在设计经营模型之前，我们首先应该识别每一项经济事件所处的时间和状态。若某项已支出的费用未来可能返还，应保留已支出的事实，再预测未来可能返还的金额。
 
-到了月底，我把账单翻了一遍。房租、吃饭、交通等加起来一共花了 4,000 元，实际存下 2,000 元。
+## 随着时间推移，事实逐渐取代预测
 
-现在有两个问题。
+假设某批订单的发货金额为 1,000 元。随着售后的陆续发生，我们对最终销售收入的认识也会不断变化。
 
-1. 9 月底填收支表，“本月实际存下多少钱”这一栏，应该写 2,000 元还是 2,400 元？
-2. 既然最后只存下了 2,000 元，9 月 1 日估算的那 2,400 元还有什么用？
+以下数字均为演示用的假设数据。预计收入等于固定的发货金额，减去累计实际退款和预计未来新增退款。
 
-第一个问题几乎没人会答错。可换成一张有几十列的利润表，我们却很容易把那 2,400 元一路引用下去，甚至拿它继续算下个月。
+<figure class="ff-visual ff-revenue">
+  <div class="ff-chart-title"><strong>同一批订单 · 发货金额 ¥1,000</strong><small>假设数据</small></div>
+  <div class="ff-chart-row">
+    <div class="ff-chart-header"><strong>发货当天</strong><span>预计收入 <b>¥800</b></span></div>
+    <div class="ff-bar" aria-hidden="true"><span class="ff-bar-estimate" style="width:20%"></span><span class="ff-bar-income" style="width:80%"></span></div>
+    <small>实际退款 ¥0 · 预计未来退款 ¥200</small>
+  </div>
+  <div class="ff-chart-row">
+    <div class="ff-chart-header"><strong>第 7 天</strong><span>预计收入 <b>¥850</b></span></div>
+    <div class="ff-bar" aria-hidden="true"><span class="ff-bar-actual" style="width:10%"></span><span class="ff-bar-estimate" style="width:5%"></span><span class="ff-bar-income" style="width:85%"></span></div>
+    <small>实际退款 ¥100 · 预计未来退款 ¥50</small>
+  </div>
+  <div class="ff-chart-row">
+    <div class="ff-chart-header"><strong>售后结束</strong><span>最终收入 <b class="ff-fact">¥800</b></span></div>
+    <div class="ff-bar" aria-hidden="true"><span class="ff-bar-actual" style="width:20%"></span><span class="ff-bar-final" style="width:80%"></span></div>
+    <small>实际退款 ¥200 · 已无待预测退款</small>
+  </div>
+  <div class="ff-chart-legend" aria-hidden="true">
+    <span><i class="ff-bar-actual"></i>实际退款</span>
+    <span><i class="ff-bar-estimate"></i>预计未来退款</span>
+    <span><i class="ff-bar-income"></i>预计收入</span>
+    <span><i class="ff-bar-final"></i>最终收入</span>
+  </div>
+  <figcaption>观察的是同一批订单。收集到新的事实后，重新评估剩余风险，直至售后结束。</figcaption>
+</figure>
 
-## 第一种误解：用预测代替事实
+每发生一次退款，我们就多掌握了一部分事实，同时可以重新评估剩余的不确定性。
 
-假如到了 10 月 1 日，我还没来得及看 9 月的账单，9 月到底花了多少钱，会因为我没有打开支付宝而发生变化吗？
+随着时间推移，需要预测的范围逐渐缩小。直到所有相关经济事件结束，我们便可以根据完整的事实核算最终结果。
 
-钱已经花出去了。现在缺的是我手里的记录。
+当然，现实中也存在已经发生、但暂时无法获取数据的情况。此时可以进行暂估，注明依据和状态，并在获取真实数据后更新。
 
-这和 9 月 1 日不知道自己月底会花多少钱，有很大的区别。前者可以去查账，后者就算把所有账单都翻一遍，也翻不出接下来一个月的生活。
+**数据的缺失，并不会改变事情已经发生的事实。**
 
-工作中当然会遇到账单还没出、数据暂时拿不到的情况。着急用，可以先估一个数，写明“暂估”，等账单到了再核对。最怕的是表里只剩一个金额，过了几个月，连做表的人都分不清它当初是查到的，还是猜出来的。
+## 一个错误的利润模型
 
-上个月的利润率也有用。比如在相同的费用范围和售后观察期下，上个月利润率是 10%，上周只有 4%，我们才会去查，价格降了多少，广告多花了多少，退货又多了多少。
+我曾经遇到过这样一种计算方式。
 
-**如果一开始就拿上个月的 10% 去填上周的利润率，连这个问题都不会出现。**
+先使用上个月的利润率估算上周的利润，再根据估算出来的利润计算上周的利润率。
 
-## 第二种误解：预测必须和最终结果一样
+<figure class="ff-visual ff-formula">
+  <div class="ff-formula-step">
+    <span>上个月利润率</span>
+    <strong>10%</strong>
+  </div>
+  <span class="ff-formula-arrow" aria-hidden="true">↓</span>
+  <div class="ff-formula-step">
+    <span>上周销售额 × 上月利润率</span>
+    <strong>100,000 × 10% = 10,000 元</strong>
+  </div>
+  <span class="ff-formula-arrow" aria-hidden="true">↓</span>
+  <div class="ff-formula-step ff-formula-result">
+    <span>反推出上周利润率</span>
+    <strong>10,000 ÷ 100,000 = 10%</strong>
+  </div>
+  <figcaption>假设上周销售额为 10 万元。看似更新了数据，实际利润率依然由上个月决定。</figcaption>
+</figure>
 
-再回到 9 月 1 日。假设我想在月底前存够 3,000 元，按原来的消费习惯，预计只能存下 2,400 元。差了 600 元，我就得提前想一想，这个月哪些开销可以省下来。
+如果上周的广告费翻了一倍呢？如果快递费用降低了呢？如果商品采购成本发生了变化呢？
 
-现在给这个例子换个结局。原计划花 3,600 元，我决定把开支控制在 3,000 元，月底也确实做到了。这样一来，我刚好存够 3,000 元。回头看，月初预测的 2,400 元和实际结果相差了整整 600 元。
+这些已经发生的经济事件，都应该影响我们对上周经营情况的认识。
 
-这次预测还有用吗？
+然而，这套算法没有给这些事实进入计算的机会。
 
-恰恰是因为提前看到了这个缺口，我才有机会做出调整。等月底把账算得一分不差，已经来不及改变这个月的开销了。
+长此以往，我们甚至无法通过利润表发现真实的经营变化。
 
-当然，不能每次算错了都用“这本来就是预测”来解释。假如房租早就涨了，月初做预算时却一直按旧房租算，连续几个月都高估了存款，那就应该改掉这个算法。
+**历史经验可以帮助我们预测未来，但已经发生的经营事实，应当成为模型计算的基础。**
 
-评价一次预测，要回到做判断的那一天。**当时已经知道什么？还有什么没发生？后来又有什么条件变了？** 把这些问题弄清楚，才知道那几百元的差距意味着什么。
+## 我们为什么需要预测？
 
-## 再看支付宝里的那笔钱
+预测的价值，在于让我们在事情发生之前，对可能出现的结果有所认识。
 
-现在回到开头。如果有人拿着支付宝账单问我表格为什么对不上，我会先看他指的是哪一栏。
+假设我们预计某件商品的利润率只有 3%，而推广成本仍在上涨。基于这个判断，我们就可以提前调整售价、减少广告投入或者优化成本。
 
-- **同一笔已经扣掉的服务费**，账单是 100 元，表里却记了 120 元。那 20 元就得查清楚。
-- **这批订单预计还会退的钱**，今天的账单里自然找不到。等售后陆续结束，再拿这批订单后来实际退了多少钱，检验当初的判断。
-- **一个商品链接的利润**，还得算上采购、推广、物流等开销。即使所有售后都结束了，单看支付宝里的一笔到账金额，也回答不了这批货赚了多少钱。
+经过调整，最终利润率可能达到 8%。
 
-电商比工资的例子多了一层。一笔订单上周就发了货，广告费上周就扣了，买家却可能明天才申请退货。**同一笔订单里，既有已经发生的过去，也有还没到来的未来。**
+虽然最终结果与最初的预测不同，但这次预测仍然发挥了作用。它帮助我们识别风险，并提前改善了经营结果。
 
-这就是我重构那张利润表时，最想讲清楚的一件事。
+预测应当接受事实的检验，并通过实际结果不断校正。我们也需要考虑预测时所掌握的信息，以及后来发生的变化。
 
-> **过去是事实，未来才需要预测。预测是为了认识未知，而不是要求未知与已知相等。**
+有人问过我，为什么利润表计算出来的钱和支付宝不一样？
 
-下一篇《[电商利润模型重构：从经营事实到预计利润](/articles/ecommerce-link-profit-model-rebuild/)》用同一批发货订单，算一遍今天能确认多少利润，以及未来的退款还可能让它减少多少。
+如果对比的是已经发生的同一笔费用，就应当查清差异。如果表格包含未来的预计退款，那么它和今天的账单出现差异很正常。待售后结束，再用实际发生的退款检验当初的预测。
+
+**预测的意义，在于帮助我们理解未知，并为当下的决策提供依据。**
+
+## 写在最后
+
+在设计一个经营模型时，我认为首先需要回答三个问题。
+
+- 哪些事情已经发生？
+- 哪些事情尚未发生？
+- 我们如何利用已有的事实，认识尚未发生的事情？
+
+明确这三个问题之后，才有必要讨论具体的数据来源、计算公式和预测方法。
+
+这也是我重构电商利润模型时所坚持的核心思想。
+
+> **过去是事实，未来才需要预测。**
+>
+> **预测是为了认识未知，而不是要求未知与已知相等。**
+
+下一篇《[电商利润模型重构：从经营事实到预计利润](/articles/ecommerce-link-profit-model-rebuild/)》将讨论如何把这一思想应用于电商利润模型的具体设计。
+
+<style>{`
+  .ff-visual {
+    --ff-green: #13734f;
+    --ff-amber: #93600a;
+    --ff-green-bg: color-mix(in srgb, #239468 9%, var(--paper));
+    --ff-amber-bg: color-mix(in srgb, #d99c35 11%, var(--paper));
+    margin: 1.4rem 0 1.8rem;
+    color: var(--ink);
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+  html[data-theme="dark"] .ff-visual {
+    --ff-green: #7cdeb0;
+    --ff-amber: #f8c96e;
+  }
+  .ff-visual .ff-fact { color: var(--ff-green); }
+  .ff-visual .ff-forecast { color: var(--ff-amber); }
+  .ff-questions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+  .ff-questions section {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: clamp(1rem, 2.5vw, 1.4rem);
+    border: 1px solid var(--line);
+    border-top: 3px solid currentColor;
+    border-radius: 0.65rem;
+  }
+  .ff-questions .ff-fact { background: var(--ff-green-bg); }
+  .ff-questions .ff-forecast { background: var(--ff-amber-bg); }
+  .ff-visual .ff-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .ff-visual .ff-question {
+    font-size: 1.2rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .ff-questions p {
+    margin: 0 0 0.25rem;
+    color: var(--ink);
+    font-size: 0.9rem;
+  }
+  .ff-visual .ff-status {
+    width: fit-content;
+    margin-top: auto;
+    font-size: 0.75rem;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .ff-order,
+  .ff-revenue,
+  .ff-formula {
+    padding: clamp(0.9rem, 2.5vw, 1.4rem);
+    border: 1px solid var(--line);
+    background: var(--paper);
+    border-radius: 0.75rem;
+  }
+  .ff-timeline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.6rem;
+    align-items: stretch;
+  }
+  .ff-timeline-period {
+    display: grid;
+    gap: 0.7rem;
+    min-width: 0;
+    text-align: center;
+    border-radius: 0.45rem;
+    padding: 0.8rem 0.45rem;
+  }
+  .ff-timeline-period.ff-fact { background: var(--ff-green-bg); }
+  .ff-timeline-period.ff-forecast { background: var(--ff-amber-bg); }
+  .ff-events {
+    display: flex;
+    gap: 0.2rem;
+    justify-content: space-evenly;
+    border-top: 1px solid currentColor;
+    margin-top: 0.45rem;
+  }
+  .ff-events span {
+    position: relative;
+    padding-top: 0.8rem;
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 650;
+  }
+  .ff-events span::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: calc(50% - 3.5px);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ff-green);
+  }
+  .ff-forecast .ff-events span::before { background: var(--ff-amber); }
+  .ff-now {
+    align-self: center;
+    padding-block: 0.4rem;
+    border-block: 1px dashed var(--line);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .ff-timeline-period small { font-size: 0.72rem; }
+  .ff-order-values {
+    display: grid;
+    margin-top: 0.9rem;
+  }
+  .ff-order-values > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 3.2em;
+    align-items: baseline;
+    gap: 0.7rem;
+    border-bottom: 1px solid var(--line);
+    padding: 0.65rem 0;
+  }
+  .ff-order-values > div:last-child { border-bottom: none; }
+  .ff-order-values strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .ff-visual figcaption {
+    border-top: 1px solid var(--line);
+    padding-top: 0.65rem;
+    margin-top: 0.8rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.65;
+  }
+  .ff-chart-title,
+  .ff-chart-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.8rem;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .ff-chart-title { padding-bottom: 0.7rem; border-bottom: 1px solid var(--line); }
+  .ff-chart-title small, .ff-chart-row small { color: var(--muted); font-size: 0.76rem; }
+  .ff-chart-row { margin-top: 1.05rem; }
+  .ff-chart-header span { font-size: 0.8rem; }
+  .ff-chart-header b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+  .ff-bar {
+    display: flex;
+    height: 1.1rem;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    margin: 0.4rem 0 0.35rem;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .ff-bar-actual { background: #c24e53; }
+  .ff-bar-estimate { background: #d99c35; }
+  .ff-bar-income { background: #94a3b8; }
+  .ff-bar-final { background: #239468; }
+  .ff-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.9rem;
+    margin-top: 1rem;
+    font-size: 0.73rem;
+    color: var(--muted);
+  }
+  .ff-chart-legend span { display: inline-flex; gap: 0.35rem; align-items: center; }
+  .ff-chart-legend i { width: 0.65rem; height: 0.65rem; border-radius: 0.12rem; }
+  .ff-formula { text-align: center; }
+  .ff-formula-step {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.8rem 0.5rem;
+    background: var(--paper-soft);
+    border-radius: 0.45rem;
+  }
+  .ff-formula-step span { font-size: 0.78rem; color: var(--muted); }
+  .ff-formula-step strong { font-size: clamp(1.05rem, 2.5vw, 1.35rem); line-height: 1.45; font-variant-numeric: tabular-nums; }
+  .ff-formula-arrow { display: block; color: var(--muted); line-height: 1.45; }
+  .ff-formula-result { background: var(--ff-amber-bg); color: var(--ff-amber); }
+  @media (max-width: 620px) {
+    .ff-questions, .ff-timeline { grid-template-columns: 1fr; }
+    .ff-now { justify-self: center; padding: 0 0.55rem; border: 0; }
+    .ff-questions section { gap: 0.35rem; }
+    .ff-order-values > div { gap: 0.45rem; }
+  }
+`}</style>
