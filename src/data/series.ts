@@ -1,4 +1,4 @@
-export const seriesIds = ['personal-blog', 'yingdao-agent-development', 'excel-functions', 'ecommerce-operation-learning', 'python-basics', 'spreadsheet-special'] as const;
+export const seriesIds = ['personal-blog', 'yingdao-agent-development', 'excel-functions', 'ecommerce-operation-learning', 'python-basics', 'spreadsheet-special', 'ecommerce-profit-model'] as const;
 
 export type SeriesId = (typeof seriesIds)[number];
 
@@ -99,6 +99,12 @@ export const seriesMetaList = [
     title: '表格专项',
     description: '从事实数据、计算规则到展示结果，整理表格建模、经营报表和数据可信度的实用方法。',
     order: 6,
+  },
+  {
+    id: 'ecommerce-profit-model',
+    title: '电商利润模型重构',
+    description: '从“为什么和支付宝对不上”谈起，再用一批发货订单算清当前利润、未来退款风险和预计最终利润。',
+    order: 7,
   },
 ] as const satisfies readonly {
   id: SeriesId;

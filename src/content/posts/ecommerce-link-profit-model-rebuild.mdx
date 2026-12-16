@@ -1,13 +1,15 @@
 ---
-title: "电商利润模型重构：事实直接核算，退款风险单独预测"
-description: "用历史利润率替代本期核算，会让事实与预测混在一起。本文通过工资类比和完整退款算例，说明统计口径、事实补录、退款净影响与预测快照如何分开。"
+title: "电商利润模型重构：从经营事实到预计利润"
+description: "同一批发货订单，今天核算赚了 2,500 元，预计最终只赚 1,800 元。用一组假设数据，逐笔拆开费用归属、退款增量、退货成本冲回和预测误差。"
 date: 2026-08-10T16:47:00+08:00
-updated: 2026-10-23T10:30:00+08:00
+updated: 2026-12-16T11:10:00+08:00
 category: "经营与数据"
 tags:
   - "利润核算"
   - "电商运营"
   - "数据建模"
+series: "ecommerce-profit-model"
+seriesOrder: 2
 minutes: 15
 featured: false
 pinned: false
@@ -15,270 +17,62 @@ draft: false
 private: false
 ---
 
-<div class="profit-hero" aria-label="事实核算和预测核算的核心区别">
-  <div class="profit-hero__copy">
-    <span class="profit-eyebrow">电商利润模型 · 数据建模</span>
-    <div class="profit-hero__title">过去负责被记录，<br />未来负责被计算。</div>
-    <div class="profit-hero__subtitle">事实不可改写，预测随时更新。</div>
-    <p>能取得的本期销售、成本、投流、物流和退款，直接按事实核算。在其它数据已完整取得的前提下，再单独估计这批订单未来的退款风险。</p>
-  </div>
-  <div class="profit-hero__verdict">
-    <section class="is-old">
-      <small>旧模型 · 预测覆盖事实</small>
-      <code>上月利润率 → 上周利润率 → 近 7 天利润</code>
-      <strong>旧偏差继续沿用</strong>
-      <span>明明已经发生，还在拿历史比例往前推</span>
-    </section>
-    <div class="profit-hero__flip"><span>同样是利润表</span><b>数据哲学完全不同</b></div>
-    <section class="is-new">
-      <small>新模型 · 事实 + 局部预测</small>
-      <code>本期真实发生 + 未决退款风险</code>
-      <strong>能核算就不预测</strong>
-      <span>预测只补未来的不确定性，不改写已经发生的事情</span>
-    </section>
-  </div>
-</div>
+## 一张利润表要回答两个问题
 
-这篇文章最早来自一套抖音商品链接利润表的重构。做着做着才发现，真正需要解决的根本不是“抖音怎么算利润”，而是一个更基础的数据建模问题：**什么应该记录为事实，什么只是指标，什么才有资格叫预测。**
+假设今天早上打开报表，某条商品链接最近 7 天发出去的货卖了 1 万元。利润一栏写着 **2,500 元**。运营想知道，等这批订单的退货退款都处理完，最后还能留下多少钱？
 
-旧方法最让我无法接受的一点，是先用上月利润率去估上周利润，再由上周的估算结果形成一个新的利润率，继续去估最近 7 天利润。
+在下面这个例子里，答案是**预计能留下 1,800 元**。相差的 700 元，可以从预计还要退给买家的钱、退回商品能收回的成本、还得多付的售后费用三笔账里算出来。
 
-问题在于：**本期已经有真实数据，为什么仍然用历史比例代替核算？**
+上篇《[过去是事实，未来才需要预测](/articles/facts-and-forecasts/)》讲了为什么不能拿历史利润率代替本期核算。这一篇沿用抖音商品链接利润表的场景，把两个数字放进同一张表，看看每一笔钱从哪来、算给谁、怎么算。
 
-订单卖了多少、ERP 发了多少、广告和物流实际花了多少，应该优先读取对应记录。历史利润率可以用来比较、预警，也能在缺少数据时辅助暂估，但暂估不能冒充已经核实的本期结果。
+## 先圈定订单，再确定算到哪一天
 
-**先说清本文的“利润”是什么。** 这是一批已发货订单在指定成本、费用范围下的**经营贡献**，不是企业财务报表中的净利润。销售额在本文指这批订单退款前的销售金额，并不等于商家实际收到的平台结算款；采购成本指归属于这批已发货商品的成本，也不是同期付给供应商的全部货款。通常所说的毛利侧重收入与商品成本的差额；企业净利润还涉及更多费用、税费和会计确认规则。本文的算例只计算明确列出的项目，未列出的项目不能被默认为零。
-
-<div class="profit-thesis">
-  <span>这次重构真正留下的原则</span>
-  <strong>事实记录不能被预测覆盖。事实可以补录和纠错，预测可以更新，两者都应保留来源与时间。</strong>
-</div>
-
-题记中的“事实不可改写”，指的是不能用预测篡改已经核实的业务记录，不是把错误数据锁死。账单晚到、退款补录、成本纠错，都可能改变同一周期的最新核算结果；这与调整预测参数是两回事。
-
-## 先把三层数据分开：事实、指标、预测
-
-很多利润模型的问题，不是公式不会写，而是把三种完全不同的东西混到了一列里。
-
-<div class="profit-equation-stack" aria-label="事实、指标、预测三层模型">
-  <section>
-    <small>事实层 · What happened</small>
-    <strong>已经真实发生</strong>
-    <code>销售额 / 发货件数 / 采购成本 / 广告花费 / 物流费 / 已退款金额 / 售后费用</code>
-  </section>
-  <section>
-    <small>指标层 · What it means</small>
-    <strong>对事实的解释</strong>
-    <code>利润率 / ROI / 退款率 / 转化率 / 客单价 / 费用率</code>
-  </section>
-  <section>
-    <small>预测层 · What may happen</small>
-    <strong>未来仍未确定</strong>
-    <code>当前订单未来可能继续发生的退款 / 退货，以及这些退款带来的净利润影响</code>
-  </section>
-</div>
-
-事实和指标也不是一回事。举个假设例子：这周广告实际花了 **12,000 元**是费用事实；如果同一统计范围的销售额为 **100,000 元**，广告费用率就是 `12,000 ÷ 100,000 = 12%`，属于计算指标；“这批订单未来可能再退 3 万”才是预测。比例必须说明分子、分母和统计范围。
-
-指标按明确口径计算，预测按当时的信息估计。**事实记录是可追溯的底座，指标与预测都不能反过来覆盖它。**
-
-这里的三类是**数据的性质**，不是系统必须拆成三个处理层。另一篇《[表格为什么要分事实层、计算层、展示层](/articles/spreadsheet-fact-calculation-presentation-layers/)》讨论的是**数据如何从来源经过计算再呈现**；两种划分回答的问题不同，并不冲突。
-
-“已经发生”也不等于“数据已经齐全”。实际核算时，要分清三个状态：
-
-| 数据状态 | 如何处理 |
-| --- | --- |
-| 已发生，且已取得可靠记录 | 按事实核算，保留来源 |
-| 已发生，但数据缺失或尚未核实 | 标注缺失；需要暂估时，将暂估值与事实分开 |
-| 尚未发生，结果仍不确定 | 按需要预测，并说明假设 |
-
-本文下面的算例假设其它收入和费用已完整取得，因此只预测退款及其关联影响。真实业务若还有待结算费用，也要单独披露，不能把它们省略后称为完整利润。
-
-## 旧模型最大的问题：用层层估算代替本期核算
-
-旧模型大概是这样的：
-
-<div class="profit-old-model" aria-label="旧模型从上月利润率一路预测到最近七天利润">
-  <div class="profit-old-model__flow">
-    <span>上月已知数据与暂估</span><i>→</i><strong>上月利润率</strong><i>→</i><span>估上周利润</span><i>→</i><strong>上周估算利润率</strong><i>→</i><span>估最近 7 天利润</span>
-  </div>
-  <div class="profit-old-model__risks">
-    <section><b>01 · 本期事实被绕过</b><p>已有本期销售和成本，却仍用历史利润率替代核算。</p></section>
-    <section><b>02 · 旧偏差被沿用</b><p>没有用本期事实校正，旧偏差会继续保留；引入新假设时还可能扩大。</p></section>
-    <section><b>03 · 回溯依赖底层记录</b><p>如果只存估算结果，没有保存原始事实，事后就无法重新核算。</p></section>
-    <section><b>04 · 决策失真</b><p>SKU、价格、投流、采购和退款结构已经变化，历史平均数却还在替现在做决定。</p></section>
-  </div>
-</div>
-
-问题不在于“预测不能接着预测”。多阶段预测可以有用途，但输出应始终标为预测。这里的错误是：已有本期事实可用，却把沿用历史比例的估算当成本期核算结果。
-
-### 一个最简单的例子：为什么不能把预计存款当成实际存款？
-
-先看 8 月真正发生了什么：假设我领到 **5,000 元工资**，交完房租、付完生活费等，一共花了 **3,000 元**，月底实际存下 **2,000 元**。
-
-<div class="profit-savings" aria-label="八月工资五千元，支出三千元，存款两千元，实际存款率百分之四十">
-  <div class="profit-savings__figures">
-    <div><span>8 月工资收入</span><strong>5,000 <small>元</small></strong></div>
-    <div><span>房租、生活费等支出</span><strong>3,000 <small>元</small></strong></div>
-    <div><span>8 月实际存款</span><strong>2,000 <small>元</small></strong></div>
-  </div>
-  <div class="profit-savings__summary"><span>实际存款率 = 2,000 ÷ 5,000</span><strong>40%</strong></div>
-  <div class="profit-savings__bar" aria-hidden="true"><span></span></div>
-  <div class="profit-savings__legend"><span>支出 60%</span><span>存款 40%</span></div>
-</div>
-
-这个历史存款率，可以作为下个月预测的参考。
-
-假设 **9 月 1 日实际收到 6,000 元工资**。如果暂时沿用 8 月的 40% 存款率，那么 9 月**预计能存 2,400 元**（6,000 × 40%）。但 9 月的实际开销还没全部发生，2,400 元只是预测，不是已经存下的钱。
-
-后来房租和生活费增加，预计总支出从 **3,600 元**变成 **4,000 元**，预计存款也应更新为 **2,000 元**。月底核对账单，实际支出确实为 4,000 元，实际存款就是 6,000 − 4,000 = **2,000 元**。
-
-这时如果报表仍把月初预计的 2,400 元写成“实际存款”，就犯了与旧利润模型相同的错误：有了事实，却还在用旧预测代替核算。
-
-<div class="profit-ledger-compare" aria-label="月底仍沿用月初预测与按实际收支核算存款的对比">
-  <section class="is-wrong">
-    <div class="profit-ledger-compare__heading"><span>错误记录</span><strong>把预测当成事实</strong></div>
-    <div class="profit-ledger-compare__amount"><small>9 月“实际存款”仍沿用月初预测</small><strong>2,400 元</strong></div>
-    <p>已经知道实际支出为 4,000 元，却没有核算。报表把实际存款高估了 400 元。</p>
-  </section>
-  <section class="is-right">
-    <div class="profit-ledger-compare__heading"><span>正确记录</span><strong>按事实核算，保留原预测</strong></div>
-    <dl>
-      <div><dt>事实 · 9 月实际工资</dt><dd>6,000 元</dd></div>
-      <div><dt>事实 · 9 月实际支出</dt><dd>4,000 元</dd></div>
-      <div><dt>核算 · 9 月实际存款</dt><dd>2,000 元</dd></div>
-      <div><dt>快照 · 月初预计存款</dt><dd>2,400 元</dd></div>
-    </dl>
-    <p>既能看清真正存了多少，也能复盘月初预测为什么多了 400 元。</p>
-  </section>
-</div>
-
-这个例子中，工资和支出对应经营事实，实际存款对应核算利润，预计存款对应预计利润。**预测可以随新信息更新，但不能占据实际结果的位置。**
-
-## 近 7 天利润应该怎么做：发生的按事实，没发生的才预测
-
-先说明“近 7 天”统计的是哪一批业务，再讨论怎么计算。下面统一采用一个教学口径，并不表示所有平台都必须这样做：
+全文数字均为教学假设。这里的利润指选定订单扣除下列成本和费用后的经营贡献。示例不含税费、公司固定开支等项目，不能拿它当企业净利润。为单独演示退款，假定范围内的其他账单均已取得。
 
 | 项目 | 本文算例采用的口径 |
 | --- | --- |
 | 统计对象 | 9 月 1 日至 7 日发货的销售订单，以发货日期选定订单范围 |
 | 数据截至时间 | 9 月 8 日 00:00，之后发生的事项暂不计入当前事实 |
-| 销售额 | 这批已发货订单对应的销售金额，扣退款前统计；不混入未发货订单的支付金额 |
+| 销售额 | 这批已发货订单对应的退款前销售金额，不含未发货订单 |
 | 已退款 | 截至该时间点，能够关联到这批订单的累计退款 |
 | 成本与费用 | 对应已发货商品的成本，扣除已确认的退回成本冲回，再加本例已确认归属的推广、物流等费用 |
 | 无法关联的记录 | 单独列为待归属，不凭猜测塞入某个链接或发货周期 |
 
-例如，9 月 8 日发生了一笔 8 月订单的退款：在本文的“按发货订单归属”口径下，它应更新对应的 8 月订单结果，不能因为今天收到了退款记录，就扣进 9 月 1 日至 7 日这批订单。
+**发货日期决定哪些订单入选，数据截至时间决定这些订单看到了哪一步。**
 
-也可以另做按退款发生日期统计的售后报表，但不能把两种口径混在同一公式里。采购付款也不等于本期商品成本：尚未售出的库存采购，不应全部扣进这批订单。
+例如，9 月 8 日下午平台完成两笔退款，一笔对应 8 月发的货，另一笔对应 9 月 5 日发的货。按退款日期做售后日报，两笔都算在 9 月 8 日。重新核算 9 月 1 日至 7 日发货的这批订单时，只更新第二笔。第一笔要回到 8 月对应的订单。
 
-**来源也要与口径一起确认：** 平台订单与 ERP 发货明细负责确定订单范围和商品数量；平台退款、售后明细负责已发生退款；ERP 商品成本与退货记录用于核对净商品成本；推广、物流等费用则需来自相应实际扣费或履约记录，再按明确规则归属到这批订单。各平台实际字段和结算时点不同，不能只看字段名就把销售额、实收款和平台净结算额混用，更不能在使用已扣手续费的净结算额后再次扣相同费用。
+如果每天都直接选“最近 7 天”，第二天就会少掉 9 月 1 日、多出 9 月 8 日。要跟踪上面那 2,500 元后来怎么变，得固定原来的订单清单，只把数据截至时间往后推。
 
-<div class="profit-cost-lanes" aria-label="利润核算中的事实和预测边界">
-  <section class="is-variable">
-    <small>轨道 A · 收入事实</small>
-    <strong>已经发生多少，就记录多少</strong>
-    <span>同一批发货订单的销售额</span>
-    <span>已经发生的退款</span>
-    <span>明确销售范围与订单状态</span>
-    <code>不使用历史利润率改写本期销售额</code>
+## 事实、指标和预测，在表里怎么区分？
+
+<div class="profit-equation-stack" aria-label="事实、指标和预测的区别">
+  <section>
+    <small>事实</small>
+    <strong>已经真实发生</strong>
+    <code>销售额 / 发货件数 / 采购成本 / 广告花费 / 物流费 / 已退款金额 / 售后费用</code>
   </section>
-  <section class="is-sunk">
-    <small>轨道 B · 成本事实</small>
-    <strong>按同一业务范围确认成本与费用</strong>
-    <span>已发货商品成本与履约</span>
-    <span>广告 / 投流</span>
-    <span>物流 / 后勤</span>
-    <span>售后与其它实际费用</span>
-    <code>已确认成本保留；实际冲回另行记录</code>
+  <section>
+    <small>指标</small>
+    <strong>对事实的解释</strong>
+    <code>利润率 / ROI / 退款率 / 转化率 / 客单价 / 费用率</code>
   </section>
-  <section class="is-reserve">
-    <small>轨道 C · 退款预测</small>
-    <strong>只补还没有发生的那部分</strong>
-    <span>售后尚未充分结束的订单未来退款</span>
-    <span>未来退货带来的成本冲回</span>
-    <span>退款关联费用的未来变化</span>
-    <code>预测的是退款净影响，不是整张利润表</code>
+  <section>
+    <small>预测</small>
+    <strong>未来仍未确定</strong>
+    <code>未来新增退款、退回商品可收回的成本、新增售后费用</code>
   </section>
 </div>
 
-因此利润表最好同时给出两个结果：
+以这批订单的退款为例。平台已经退给买家 1,000 元，这是能查到明细的**事实**。用它除以退款前销售额 10,000 元，得到截至目前的**金额退款率 10%**。至于以后还可能再退 1,000 元，这个数字要靠**预测**得出。
 
-<div class="profit-equation-stack profit-equation-stack--formula">
-  <section><small>截至当前事实利润</small><code>选定订单销售额 − 已发生退款 − 已确认净成本与费用</code></section>
-  <section><small>未来退款净影响</small><code>预计未来新增退款 − 预计未来成本与费用冲回 + 预计未来新增售后费用</code></section>
-  <section><small>预计最终利润</small><code>截至当前事实利润 − 未来退款净影响</code></section>
-</div>
+两个 1,000 元碰巧一样，核对方法却不同。前一个要能找到退款单，后一个要能说清参考了哪些历史订单、用了什么假设。
 
-这里的“事实利润”是按选定口径、截至当前已取得事实计算出的结果，不代表售后已全部结束，也不等于企业净利润。仅改变预测参数时，事实核算结果不变；新增退款、晚到费用或事实纠错，则应更新事实核算。
+这和《[表格为什么要分事实层、计算层、展示层](/articles/spreadsheet-fact-calculation-presentation-layers/)》讨论的表格结构是两回事。这里区分的是每个数的含义，哪怕它们出现在同一行，也要让读者看得出来。
 
-## 历史退款率可以参考，但不能当成本期事实
+## 把订单、成本和费用归到同一批货
 
-退款往往晚于成交或发货发生。这批订单中，有些售后尚未充分结束，最终退款金额仍然未知；本文把这类订单称为“未成熟订单”。
-
-可以用售后已较充分发生的历史订单估计风险。设 `T` 是统计日，例如 9 月 8 日；`T−7 ～ T−1` 就是 9 月 1 日至 7 日。某个业务也许会选 `T−21 ～ T−8` 作为历史样本，但必须先确认这批订单的售后是否已足够稳定，不能仅凭日期更早就认定“成熟”。
-
-<div class="profit-window" aria-label="历史样本估计参数，当前订单保留事实，再预测当前订单未来的退款">
-  <div class="profit-window__bands">
-    <section class="is-mature"><small>历史样本 · T−21 至 T−8</small><strong>估计最终金额退款率 R</strong><span>售后已较充分发生，口径与当前订单一致</span></section>
-    <section class="is-current"><small>当前订单 · T−7 至 T−1</small><strong>截至 T 的销售、成本与已退款</strong><span>选定同一批订单，保留已取得的事实</span></section>
-    <section class="is-today"><small>这批当前订单 · T 之后</small><strong>估计未来还会新增的退款</strong><span>预测对象仍是前一栏的订单，不是“今天的订单”</span></section>
-  </div>
-</div>
-
-这里有一个非常重要的区别：**成熟退款率是风险参数，不是最近 7 天的“真实退款率”。**
-
-历史样本更新时，`R` 可以变化；后续实际退款到来时，已退款事实也会增加。需要分别记录两种变化的原因。每天滚动查看“近 7 天”时，订单范围本身也在变；要跟踪同一批订单，应固定订单范围，并标明每次的数据截至时间。若只比较预测参数的影响，还应保持事实输入不变。
-
-### 完整算一遍：已经退了的，不能再扣一次
-
-以下全部是**用于解释计算关系的假设数据，并非真实经营数据**。继续使用 9 月 1 日至 7 日发货的订单，截至 9 月 8 日 00:00 核算。为集中解释退款，本例不含税费、公司固定费用等；结果仅代表示例所列项目下的经营贡献。表中的“来源”指应核对的记录类型，并不是已经取得的生产账单。
-
-**第一步：先核算已经取得的事实。**
-
-| 项目 | 金额 | 示例口径与应核对来源 |
-| --- | --- | --- |
-| 发货订单销售额 | 10,000 元 | 平台订单金额与 ERP 发货范围对齐，取退款前金额 |
-| 已发生退款 | −1,000 元 | 平台退款 / 售后明细，关联回这批订单，不重复扣减 |
-| 已确认净商品成本 | −4,500 元 | ERP 发退货及商品成本记录；已扣除本次确认的退回商品成本冲回 |
-| 已确认推广费用 | −1,500 元 | 推广平台实际扣费；假设已准确归属到这批订单 |
-| 已确认物流等费用 | −500 元 | 物流及履约费用记录；按包裹等实际发生单位核对，避免重复扣费 |
-| **截至当前事实利润** | **2,500 元** | **10,000 − 1,000 − 4,500 − 1,500 − 500** |
-
-**第二步：估计最终退款，再减去已经发生的部分。**
-
-假设一个足够成熟、结构相近且使用相同销售额口径的历史样本，销售额为 **100,000 元**，累计退款 **20,000 元**，得到最终金额退款率 `R = 20%`。
-
-为了演示，本例暂用这个比例估计当前整批订单的最终退款：10,000 × 20% = **2,000 元**。其中已经退了 1,000 元，所以还需预测的是 **1,000 元**，而不是再扣一次 2,000 元。
-
-<div class="profit-refund-calc" aria-label="预计最终退款两千元，减已退款一千元，等于预计未来新增退款一千元">
-  <section><span>预计最终退款</span><strong>2,000 元</strong><p>10,000 × 20%</p></section>
-  <section><span>减去已发生退款</span><strong>−1,000 元</strong><p>已进入事实利润</p></section>
-  <section class="is-result"><span>预计未来新增退款</span><strong>1,000 元</strong><p>只将剩余部分纳入预测</p></section>
-</div>
-
-这是整批订单的简化演示，不是通用预测算法。实际应用还要检查商品、渠道和订单距发货天数是否可比；不同订单已度过的售后时间不同，剩余风险也不同。不能把“最终退款率”直接当作“剩余金额的未来退款概率”。
-
-在这种简化算法下，未来新增退款写作 `max(0，销售额 × R − 已退款)`。如果实际已退款超过预计最终值，应提示参数失配并重新评估；取零只是防止算出负退款，不代表以后一定不会再退。
-
-**不要把两套预测口径叠加：** 本例先用已发生退款算事实利润，再用「预计最终退款 − 已退款」预测未来增量；另一类模型直接按整批订单的预计最终保留比例计算净额，例如《[Shopee 跨境链接利润模型](/articles/shopee-profit-model-settlement-to-link-profit/)》的教学公式。后一种写法只有在结算基数、退款口径及退款冲销没有重复计入时才成立。特别是平台回款已含历史退款冲销时，不能再不加区分地乘完整退款率；必须先核对账单字段和已退款的处理方式。两种写法不是可以任意混用的固定模板。
-
-**第三步：把退款金额转换成利润净影响。**
-
-假设未来新增的 1,000 元退款中，预计退回商品能够冲回成本 **400 元**，还会新增售后物流等费用 **100 元**。400 元只针对未来可能退回的商品，不包含第一步已经确认过的冲回；也不能假定每笔退款都会退货或都能恢复全部成本。
-
-| 计算 | 结果 |
-| --- | --- |
-| 未来退款净影响 = 新增退款 1,000 − 未来成本冲回 400 + 新增售后费用 100 | **700 元** |
-| 预计最终利润 = 当前事实利润 2,500 − 未来退款净影响 700 | **1,800 元** |
-
-如果错误地再扣完整的 2,000 元退款，就会算成 `2,500 − (2,000 − 400 + 100) = 800 元`，比正确结果 1,800 元少 1,000 元，恰好重复扣掉了已经进入事实核算的退款。
-
-历史样本取多少天、退款多久趋于稳定，都应根据平台和品类验证。`T−21 ～ T−8` 只是示意窗口，不是固定标准；没有可比样本时，应明确“暂无可靠预测”，不能悄悄把风险填成零。
-
-## 抖音只是一个案例，这套原则适用于所有平台
-
-抖音、天猫、京东、拼多多、小红书的字段不同，利润核算的底层原则并没有不同。
+先用平台订单和 ERP 发货明细确认发出了哪些商品、各有几件，再沿着订单号、商品规格和包裹号等信息找对应的收支。不同平台的结算、补贴、退款规则各有差异，接入新平台时得先核对账单里已经扣过哪些钱。
 
 <div class="profit-data-map" aria-label="通用电商利润数据模型">
   <div class="profit-data-map__sources">
@@ -293,71 +87,129 @@ private: false
     <span aria-hidden="true">↓</span>
   </div>
   <div class="profit-data-map__outputs">
-    <span>事实收入</span><span>事实成本</span><span>已退款</span><strong>未来退款风险</strong><strong>预计最终利润</strong>
+    <span>销售额</span><span>已确认成本</span><span>已退款</span><strong>未来退款风险</strong><strong>预计最终利润</strong>
   </div>
 </div>
 
-共同原则可以复用，但平台之间不只是字段名不同：收入确认、费用结算、退款和补贴等规则也可能不同，必须分别说明。数据关联键（例如订单号、SKU、链接 ID）用于连接记录，也不能代替业务口径。
+**一笔快递费算几次？** 假设一个包裹里装了键盘、鼠标和赠品，ERP 列出三行商品，快递只收了 6 元。如果把 6 元带到每行再求和，报表就会多扣 12 元。
 
-### 事实也必须按真实发生单位归属
+按包裹看，这笔钱只记一次。按商品看，假设业务约定按重量分摊，三件商品的重量比为 3∶2∶1，分到的运费就分别是 3 元、2 元、1 元。加起来仍是 6 元。快递账单能证明运费总额，分到每件商品上的金额则取决于分摊规则。
 
-“只存事实”不等于“把所有原始数据直接 SUM 一遍”。事实还需要正确的颗粒度。
+**没有销售额，还会有成本吗？** 给买家免费补发一个鼠标，没有新增销售收入，但仓库确实又发了一件货。补发商品成本和快递费要保留，能追到原订单的就记回原订单。
 
-比如一个包裹里同时有键盘、鼠标和其它商品，真实快递费只发生了一次。不能因为 ERP 里有三行商品，就把一份快递费重复算三次。正确做法是沿着**包裹实际费用 → 已说明的分摊规则 → 商品分摊成本 → 链接利润**这条路径计算；分摊后的总额仍须等于包裹实际费用。
+**退回来的货算给谁？** 如果同一订单里两条商品链接卖的是同一规格，退货记录只有订单号和规格码，可能只知道退了哪款货，却不知道来自哪条链接。先保留这笔退货，再把无法确定归属的金额单列出来。
 
-拍单、补发、换货也是一样。可能没有正常销售收入，但采购、物流、后勤确实发生了：**假的收入要拿掉，真的成本要留下。**
+## 用账单和发退货记录核算当前利润
 
-还有一个现实边界：**有真实退货记录，不代表能准确知道它属于哪个原始链接、哪一天的发货。** 如果 ERP 缺少可靠关联，就应保留退货事实，并列出待归属金额和受影响范围。若业务采用分摊规则，展示的是分摊结果，不能声称是逐单精确匹配。
+先算商品净成本。假设这批货发出去时对应的商品成本是 5,000 元，其中已有成本为 500 元的商品退回，仓库确认可以重新销售。把这 500 元从原来计入的成本里减掉，叫作**成本冲回**。这样，留在表里的净商品成本是 4,500 元。
 
-统计颗粒度解决“一笔费用算几次”，归属规则解决“算给谁”，事实与预测分层解决“这个数是什么性质”。三件事都要明确，才能从可靠的原始数据得到可靠的结果。
+退款和成本冲回要分别找依据。买家拿到了退款，不一定把货寄回来。即使寄回来，也要核实商品状态和能冲回的成本。原来已经支付、不会退还的快递费照样留在账里。
 
-## 历史利润率不是没用，只是别拿它代替现在
-
-历史利润率应该保留，而且很有价值。但它应该做的是“比较”，不是“代替”。
-
-<div class="profit-decision-path" aria-label="历史利润率正确用途">
-  <section><small>用途 01</small><strong>趋势比较</strong><p>本周利润率比上周、上月是改善还是恶化。</p></section>
-  <section><small>用途 02</small><strong>异常预警</strong><p>当前利润率突然偏离历史区间时，提示进一步排查。</p></section>
-  <section><small>用途 03</small><strong>原因解释</strong><p>继续拆价格、SKU、退款、广告、采购和履约，解释为什么发生变化。</p></section>
+<div class="profit-equation-stack">
+  <section><small>当前核算利润</small><code>选定订单销售额 − 已发生退款 − 已确认净成本与费用</code></section>
+  <section><small>未来退款净影响</small><code>预计未来新增退款 − 预计可冲回的成本和费用 + 预计未来新增售后费用</code></section>
+  <section><small>预计最终利润</small><code>当前核算利润 − 未来退款净影响</code></section>
 </div>
 
-比较前也要保证订单范围、成本口径和退款观察时间相近。售后已较充分发生的上月利润率，与刚发货几天的本周事实利润率，直接比较可能主要反映退款进度差异。
+第一格可以直接用已经核实的记录计算。后两格还需要估计，接下来先找一个合适的历史样本。
 
-## 利润表最好把“事实结果”和“预测结果”同时摆出来
+## 预测这批订单还会新增多少退款
 
-一张真正可追溯的利润表，不应该只有一个“利润”字段。
+9 月 1 日发的货和 9 月 7 日发的货，到了 9 月 8 日，买家有机会申请售后的时间相差了六天。直接把当前的 10% 当成最终退款率，等于假定后面一笔也不会再退。
+
+一种简化做法是找一批相似的历史订单，先看看它们的退款到什么时候基本稳定。比如把几批订单按发货后第 7 天、第 14 天、第 21 天排开，比较累计退款金额。如果第 14 天后仍有大量新增退款，拿只观察了 14 天的订单就会低估风险。
+
+下面用 `T` 表示统计日 9 月 8 日。图里的历史区间只是示意，实际选样要先验证售后进度，再比较商品、渠道、价格和促销条件。
+
+<div class="profit-window" aria-label="历史样本估计参数，当前订单保留事实，再预测当前订单未来的退款">
+  <div class="profit-window__bands">
+    <section class="is-mature"><small>历史样本 · T−21 至 T−8</small><strong>估计最终金额退款率 R</strong><span>售后已较充分发生，口径与当前订单一致</span></section>
+    <section class="is-current"><small>当前订单 · T−7 至 T−1</small><strong>截至 T 的销售、成本与已退款</strong><span>选定同一批订单，保留已取得的事实</span></section>
+    <section class="is-today"><small>后续观察 · T 之后</small><strong>估计未来还会新增的退款</strong><span>跟踪同一批订单后续的售后变化</span></section>
+  </div>
+</div>
+
+用历史订单累计退款金额除以同一批订单的退款前销售额，得到历史最终金额退款率 `R`。在这个简化模型里，先估整批订单最终会退多少，再扣掉已经退过的部分。
+
+**预计未来新增退款 = max(0, 退款前销售额 × R − 已退款金额)**
+
+公式里的 max 会把负数截为 0，避免算出负的新增退款。如果已经退得比模型预计的总额还多，说明参数可能不适合这批订单，得重新评估。此时算出来的 0 不能解释成后续一定没有风险。
+
+## 完整算一遍，2,500 元为什么变成了 1,800 元？
+
+### 第一步，核算截至 9 月 8 日零点的利润
+
+| 项目 | 金额 | 示例口径与应核对来源 |
+| --- | --- | --- |
+| 发货订单销售额 | 10,000 元 | 平台订单金额与 ERP 发货范围对齐，取退款前金额 |
+| 已发生退款 | −1,000 元 | 平台退款 / 售后明细，关联回这批订单，不重复扣减 |
+| 已确认净商品成本 | −4,500 元 | 发货成本 5,000 元减去已冲回的 500 元 |
+| 已确认推广费用 | −1,500 元 | 已归属到这批订单的推广平台实际扣费 |
+| 已确认物流等费用 | −500 元 | 按包裹核对的履约费用 |
+| **当前核算利润** | **2,500 元** | **10,000 − 1,000 − 4,500 − 1,500 − 500** |
+
+### 第二步，从预计总退款中减去已退款
+
+假设选定的历史样本销售额是 100,000 元，售后稳定后累计退款 20,000 元，金额退款率就是 20%。用它来估算这批订单的最终退款额。
+
+<div class="profit-refund-calc" aria-label="预计最终退款两千元，减已退款一千元，等于预计未来新增退款一千元">
+  <section><span>预计最终退款</span><strong>2,000 元</strong><p>10,000 × 20%</p></section>
+  <section><span>减去已发生退款</span><strong>−1,000 元</strong><p>当前核算时已经扣过</p></section>
+  <section class="is-result"><span>预计未来新增退款</span><strong>1,000 元</strong><p>只将剩余部分纳入预测</p></section>
+</div>
+
+如果在 2,500 元的基础上再扣 2,000 元，第一步里的 1,000 元就会被扣两次。
+
+### 第三步，算出这次退款会让利润少多少
+
+假设接下来还要退给买家 1,000 元，预计能收回价值 400 元的商品成本，还会额外花 100 元售后运费。这里的 400 元只涉及未来退回的商品，第一步已经冲回的 500 元不用再动。
+
+| 未来可能发生的变化 | 对利润的影响 |
+| --- | ---: |
+| 新增退款 | −1,000 元 |
+| 可冲回的商品成本 | +400 元 |
+| 新增售后运费 | −100 元 |
+| **合计** | **−700 元** |
+
+所以，**预计最终利润 = 2,500 − 700 = 1,800 元**。如果刚才把整笔 2,000 元又扣了一次，算出来就只剩 800 元。两种结果差的那 1,000 元，回头查当前退款明细就能找到。
+
+这个公式采用退款前销售额。若从平台净结算款起算，要先逐项确认里面已经扣掉的退款和手续费。比如《[Shopee 跨境链接利润模型](/articles/shopee-profit-model-settlement-to-link-profit/)》从回款出发，读账单时就要特别留意这一点。
+
+## 利润表里，哪个数字应该放在前面？
+
+看这张表的人通常先找自己负责的链接，再看赚了多少。可以把最常用的数字并排放在前面，再到明细里核对依据。
+
+**发货日期为 9 月 1 日至 7 日，数据截至 9 月 8 日 00:00。**
+
+| 当前核算利润 | 预计退款净损失 | 预计最终利润 |
+| ---: | ---: | ---: |
+| 2,500 元 | 700 元 | 1,800 元 |
+
+看到 2,500 元，能往下查到原始收支。觉得 700 元估高了，能继续查历史样本和预计可收回的成本。具体字段可以这样分组。
 
 <div class="profit-sheet" aria-label="利润表建议字段分区">
   <section class="is-result">
-    <small>01 · 事实区</small>
+    <small>01 · 核算依据</small>
     <strong>截至当前真实发生了什么</strong>
-    <span>销售额</span><span>已退款</span><span>采购成本</span><span>推广花费</span><span>物流售后</span><span>事实利润</span>
+    <span>销售额</span><span>已退款</span><span>采购成本</span><span>推广花费</span><span>物流售后</span>
   </section>
   <section>
     <small>02 · 预测区</small>
-    <strong>只放未来尚未确定的退款风险</strong>
+    <strong>未来会退多少，依据是什么</strong>
     <span>历史最终金额退款率</span><span>仍可能退款的订单及金额</span><span>预计未来新增退款</span><span>未来退款净影响</span>
   </section>
   <section class="is-quality">
     <small>03 · 结果与质量</small>
-    <strong>把“现在”和“最终可能怎样”明确区分</strong>
-    <span>订单范围与数据截至时间</span><span>截至当前事实利润</span><span>预计最终利润</span><span>缺失成本与暂估</span><span>无可靠退款样本</span><span>待归属金额</span>
+    <strong>结果旁边标明还有哪些缺口</strong>
+    <span>订单范围与数据截至时间</span><span>当前核算利润</span><span>预计最终利润</span><span>缺失成本与暂估</span><span>无可靠退款样本</span><span>待归属金额</span>
   </section>
 </div>
 
-这样看表的人能知道：哪些是当前已取得的事实，哪些是计算结果，哪些来自假设，还有哪些缺口未解决。
+如果物流账单没到，应该在结果旁标明缺哪笔费用。即使为了赶日报先按合同价暂估，也应当让读者知道哪些钱还没核实。
 
-保留底层记录后，可以按最新事实重新核算该批订单；如果还要重现“当时看到的结果”，则需要下面的快照和当时使用的数据版本。
+## 保留当时的预测，事后怎么验证？
 
-## 如果业务真的需要保存预测，就保存“预测快照”
-
-预测可以保存，用来复盘判断，也可以继续作为预测计算的输入；关键是保留它的性质、来源和时间，不能冒充事实。
-
-如果业务要研究：
-
-> 9 月 1 日的时候，我们当时预测月底会赚多少？
-
-预测快照与原始事实应分开记录。一次可解释、可复现的快照，至少要说明：
+假设售后结束后，这批订单实际赚了 1,650 元，比当时预计的 1,800 元少了 150 元。只看最新一张表，很难知道这 150 元差在哪。要回答这个问题，得保留 9 月 8 日当时看到的数据和计算结果，也就是一份**预测快照**。
 
 | 信息 | 保存目的 |
 | --- | --- |
@@ -368,38 +220,36 @@ private: false
 | 预计未来新增退款、退款净影响、预计最终利润 | 保留当时的判断结果 |
 | 口径与模型版本 | 解释计算规则变化 |
 
-第二天参数变了，就新增第二天的预测快照，而不是修改 9 月 1 日的订单事实。
+沿用上面的假设，先确认当时的 2,500 元没有漏账，之后也没有其他费用变动。再把 9 月 8 日零点以后的记录单独拿出来。
 
-这时候系统同时拥有两种历史：
+| 后续项目 | 当时预计 | 后来实际 | 对利润的额外影响 |
+| --- | ---: | ---: | ---: |
+| 新增退款 | 1,000 元 | 1,200 元 | −200 元 |
+| 成本冲回 | 400 元 | 450 元 | +50 元 |
+| 新增售后费 | 100 元 | 100 元 | 0 元 |
+| **利润减少额** | **700 元** | **850 元** | **−150 元** |
 
-- **真实历史**：最后到底发生了什么。
-- **认知历史**：在当时已知信息下，我们曾经怎样判断未来。
+多退给买家 200 元，同时多冲回了 50 元成本，合起来刚好少赚 150 元。用实际记录重算，2,500 − 850 = 1,650 元。
 
-两者都有价值，但绝不能混成同一个字段。晚到的账单或纠错记录更新最新事实视图；9 月 1 日保存的预测快照仍保留当时的信息。这样才能区分“后来发生了什么”和“当时为什么这样判断”。
+但如果少赚的 150 元来自 9 月 7 日已经发生、后来才补录的运费，就要回去查当时漏掉的账单。**相同的差额，可能要改退款预测，也可能要改数据采集。**
 
-## 怎么证明模型没有再次走回老路
+验证模型时，可以固定这批订单做两次检查。先拿掉历史利润率和退款率，看能否仅凭原始记录算出 2,500 元。再只改预计退款率，预计最终利润可以变化，当前核算利润必须仍是 2,500 元。最后把多批订单在相同观察天数下的预测和结果排在一起，检查是否经常高估或低估。
 
-<div class="profit-proof-grid" aria-label="利润模型的验证规则">
-  <section><span>事实可重放</span><code>原始订单 + 成本 + 已退款 → 截至当前事实利润</code><p>不依赖上月或上周利润率，也能重新算出当前结果。</p></section>
-  <section><span>预测可替换</span><code>固定事实输入，只替换预测参数</code><p>事实核算不变，预计新增退款、成本冲回和预计最终利润可以变化。</p></section>
-  <section><span>历史不改写</span><code>今天 R 变化 ≠ 昨天销售额变化</code><p>任何预测参数都不能回写覆盖订单、成本和已退款事实。</p></section>
-  <section><span>变化可解释</span><code>新增事实 / 数据纠错 / 参数更新分别记录</code><p>预测可用于后续预测，但必须保持预测标识；旧快照不能被最新结果覆盖。</p></section>
-</div>
+## 模型算不到的地方，表里怎么写？
 
-<div class="profit-boundaries">
-  <header><span>最终原则</span><strong>有事实就核算，有缺口就披露，有未来风险再单独预测。</strong></header>
-  <div><b>事实</b><p>订单、发货、采购、广告、物流、已经发生的退款和售后。过去负责被记录。</p></div>
-  <div><b>指标</b><p>利润率、退款率、ROI 等，是对事实的解释，可以随口径重新计算。</p></div>
-  <div><b>预测</b><p>当前订单未来还可能发生多少退款，以及这些退款最终会让利润变化多少。未来负责被计算。</p></div>
-</div>
+| 遇到的情况 | 能确认的部分 | 报表怎么处理 |
+| --- | --- | --- |
+| 同一订单、同一规格对应多条商品链接 | 确实发生了退货 | 保留退货总额，无法确定的链接归属单列 |
+| ERP 缺少早期发货记录 | 退回的时间与数量 | 标出待归属的发货周期，避免直接扣到本周 |
+| 账单未到，或某笔费用暂时查不到 | 哪些项目已经核实 | 标明缺项，暂估金额与已核实金额分开 |
+| 新品没有可比样本，或促销后退款规律明显变化 | 当前收支及已发生的退款 | 暂无可靠预测时保留当前结果，不把剩余风险填成零 |
 
-利润模型的价值，是让读者分得清：这批订单截至现在确认了多少利润，还有多少退款风险，以及结果为什么会随着新信息变化。
+回到开头，假如今天只能核实前面那五笔收支，却找不到合适的退款样本，这张表依然有用。它可以清楚地写下“截至 9 月 8 日零点，按已核实项目赚了 2,500 元”，把预计最终利润留空，并告诉读者还缺什么依据。
 
 <style>{`
   :root {
     --pr-bg: #ffffff;
     --pr-panel: #f7fafc;
-    --pr-surface: #eef4f8;
     --pr-ink: #172b3a;
     --pr-text: #30485a;
     --pr-muted: #687d8e;
@@ -408,187 +258,27 @@ private: false
     --pr-blue-soft: #e9f4fd;
     --pr-green: #14805d;
     --pr-green-soft: #e8f6f0;
-    --pr-coral: #c5523e;
-    --pr-coral-soft: #fff0ec;
     --pr-amber: #9d6817;
     --pr-amber-soft: #fff7df;
-    --pr-violet: #7653a7;
   }
 
   html[data-theme="dark"] {
     --pr-bg: #0c1520;
     --pr-panel: #121e2b;
-    --pr-surface: #1a2a39;
     --pr-ink: #edf5fb;
     --pr-text: #cbdbe7;
     --pr-muted: #94a9b9;
     --pr-border: #304455;
     --pr-blue-soft: #112d43;
     --pr-green-soft: #102e27;
-    --pr-coral-soft: #3a211f;
     --pr-amber-soft: #342a15;
   }
 
-  .profit-hero,
-  .profit-thesis,
   .profit-equation-stack,
-  .profit-old-model,
-  .profit-savings,
-  .profit-ledger-compare,
-  .profit-proof-grid,
-  .profit-cost-lanes,
   .profit-window,
   .profit-data-map,
-  .profit-decision-path,
-  .profit-sheet,
-  .profit-boundaries {
+  .profit-sheet {
     color: var(--pr-ink);
-  }
-
-  .profit-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(18rem, 0.92fr);
-    gap: clamp(1rem, 3vw, 2rem);
-    margin: 1rem 0 2rem;
-    padding: clamp(1.15rem, 3vw, 2rem);
-    overflow: hidden;
-    border: 1px solid #b9cee0;
-    border-radius: 1.3rem;
-    background:
-      radial-gradient(circle at 5% 8%, color-mix(in srgb, var(--pr-blue) 13%, transparent), transparent 30%),
-      radial-gradient(circle at 96% 94%, color-mix(in srgb, var(--pr-green) 13%, transparent), transparent 32%),
-      var(--pr-panel);
-  }
-
-  .profit-eyebrow {
-    color: var(--pr-blue);
-    font-size: 0.75rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-  }
-
-  .profit-hero__title {
-    max-width: 14ch;
-    margin: 0.65rem 0 0.45rem;
-    font-size: clamp(2rem, 4.7vw, 3.8rem);
-    font-weight: 900;
-    line-height: 1.04;
-    letter-spacing: -0.05em;
-  }
-
-  .profit-hero__subtitle {
-    margin-bottom: 1rem;
-    color: var(--pr-blue);
-    font-size: clamp(1rem, 1.7vw, 1.25rem);
-    font-weight: 700;
-    line-height: 1.5;
-  }
-
-  .profit-hero__copy > p {
-    margin: 0;
-    color: var(--pr-text);
-    line-height: 1.75;
-  }
-
-  .profit-hero__verdict {
-    display: grid;
-    gap: 0.65rem;
-    align-content: center;
-  }
-
-  .profit-hero__verdict section {
-    padding: 1rem;
-    border: 1px solid var(--pr-border);
-    border-radius: 0.95rem;
-    background: var(--pr-bg);
-  }
-
-  .profit-hero__verdict .is-old {
-    border-color: #e6b7ae;
-    background: var(--pr-coral-soft);
-  }
-
-  .profit-hero__verdict .is-new {
-    border-color: #acd6c5;
-    background: var(--pr-green-soft);
-  }
-
-  .profit-hero__verdict small,
-  .profit-hero__verdict code,
-  .profit-hero__verdict strong,
-  .profit-hero__verdict section span {
-    display: block;
-  }
-
-  .profit-hero__verdict small {
-    color: var(--pr-muted);
-    font-weight: 800;
-  }
-
-  .profit-hero__verdict code {
-    margin: 0.55rem 0 0.3rem;
-    overflow-wrap: anywhere;
-    color: var(--pr-text);
-    white-space: normal;
-  }
-
-  .profit-hero__verdict strong {
-    font-size: clamp(1.45rem, 3.6vw, 2.25rem);
-    line-height: 1.05;
-  }
-
-  .profit-hero__verdict .is-old strong,
-  .profit-hero__verdict .is-old span {
-    color: var(--pr-coral);
-  }
-
-  .profit-hero__verdict .is-new strong,
-  .profit-hero__verdict .is-new span {
-    color: var(--pr-green);
-  }
-
-  .profit-hero__verdict section span {
-    margin-top: 0.55rem;
-    font-size: 0.76rem;
-    font-weight: 800;
-  }
-
-  .profit-hero__flip {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0 0.25rem;
-    color: var(--pr-muted);
-    font-size: 0.72rem;
-  }
-
-  .profit-hero__flip b {
-    color: var(--pr-coral);
-  }
-
-  .profit-thesis {
-    margin: 1.4rem 0 2.1rem;
-    padding: 1rem 1.15rem;
-    border-left: 0.3rem solid var(--pr-blue);
-    border-radius: 0.2rem 0.9rem 0.9rem 0.2rem;
-    background: var(--pr-blue-soft);
-  }
-
-  .profit-thesis span,
-  .profit-thesis strong {
-    display: block;
-  }
-
-  .profit-thesis span {
-    margin-bottom: 0.25rem;
-    color: var(--pr-blue);
-    font-size: 0.75rem;
-    font-weight: 900;
-  }
-
-  .profit-thesis strong {
-    font-size: 1.04rem;
-    line-height: 1.6;
   }
 
   .profit-equation-stack {
@@ -644,370 +334,6 @@ private: false
     color: var(--pr-text);
     font-size: 0.73rem;
     line-height: 1.55;
-    white-space: normal;
-  }
-
-  .profit-old-model {
-    margin: 1.35rem 0 1.7rem;
-    overflow: hidden;
-    border: 1px solid #d9c2bc;
-    border-radius: 0.95rem;
-    background: var(--pr-panel);
-  }
-
-  .profit-old-model__flow {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    align-items: center;
-    padding: 0.8rem;
-    background: var(--pr-coral-soft);
-  }
-
-  .profit-old-model__flow span,
-  .profit-old-model__flow strong {
-    padding: 0.42rem 0.55rem;
-    border-radius: 0.5rem;
-    background: var(--pr-bg);
-    font-size: 0.72rem;
-  }
-
-  .profit-old-model__flow strong {
-    color: var(--pr-coral);
-  }
-
-  .profit-old-model__flow i {
-    color: var(--pr-muted);
-    font-style: normal;
-  }
-
-  .profit-old-model__risks {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .profit-old-model__risks section {
-    padding: 0.75rem 0.85rem;
-    border-top: 1px solid var(--pr-border);
-  }
-
-  .profit-old-model__risks section:nth-child(odd) {
-    border-right: 1px solid var(--pr-border);
-  }
-
-  .profit-old-model__risks b {
-    color: var(--pr-coral);
-    font-size: 0.72rem;
-  }
-
-  .profit-old-model__risks p {
-    margin: 0.25rem 0 0;
-    color: var(--pr-text);
-    font-size: 0.76rem;
-    line-height: 1.55;
-  }
-
-  .profit-savings {
-    margin: 1.1rem 0 1.65rem;
-    padding: clamp(0.9rem, 2vw, 1.25rem);
-    border: 1px solid var(--pr-border);
-    border-radius: 0.95rem;
-    background: var(--pr-panel);
-  }
-
-  .profit-savings__figures {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.6rem;
-  }
-
-  .profit-savings__figures > div {
-    min-width: 0;
-    padding: 0.8rem;
-    border: 1px solid var(--pr-border);
-    border-radius: 0.6rem;
-    background: var(--pr-bg);
-  }
-
-  .profit-savings__figures span,
-  .profit-savings__figures strong,
-  .profit-savings__summary span,
-  .profit-savings__summary strong {
-    display: block;
-  }
-
-  .profit-savings__figures span {
-    margin-bottom: 0.35rem;
-    color: var(--pr-muted);
-    font-size: 0.76rem;
-  }
-
-  .profit-savings__figures strong {
-    font-size: clamp(1.05rem, 2.2vw, 1.65rem);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .profit-savings__figures strong small {
-    font-size: 0.65em;
-  }
-
-  .profit-savings__figures > div:last-child strong {
-    color: var(--pr-green);
-  }
-
-  .profit-savings__summary {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.8rem;
-    margin: 1rem 0 0.45rem;
-    font-size: 0.83rem;
-  }
-
-  .profit-savings__summary strong {
-    color: var(--pr-green);
-    font-size: 1.45rem;
-  }
-
-  .profit-savings__bar {
-    height: 0.7rem;
-    overflow: hidden;
-    border-radius: 999px;
-    background: var(--pr-border);
-  }
-
-  .profit-savings__bar span {
-    display: block;
-    width: 40%;
-    height: 100%;
-    margin-left: 60%;
-    background: var(--pr-green);
-  }
-
-  .profit-savings__legend {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 0.4rem;
-    color: var(--pr-muted);
-    font-size: 0.73rem;
-  }
-
-  .profit-savings__legend span:last-child {
-    color: var(--pr-green);
-    font-weight: 800;
-  }
-
-  .profit-ledger-compare {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.8rem;
-    margin: 1.15rem 0 1.5rem;
-  }
-
-  .profit-ledger-compare section {
-    min-width: 0;
-    padding: 1rem;
-    border: 1px solid var(--pr-border);
-    border-radius: 0.9rem;
-  }
-
-  .profit-ledger-compare .is-wrong {
-    border-color: var(--pr-coral);
-    background: var(--pr-coral-soft);
-  }
-
-  .profit-ledger-compare .is-right {
-    border-color: var(--pr-green);
-    background: var(--pr-green-soft);
-  }
-
-  .profit-ledger-compare__heading span,
-  .profit-ledger-compare__heading strong {
-    display: block;
-  }
-
-  .profit-ledger-compare__heading span {
-    margin-bottom: 0.25rem;
-    font-size: 0.72rem;
-    font-weight: 800;
-  }
-
-  .profit-ledger-compare .is-wrong .profit-ledger-compare__heading span {
-    color: var(--pr-coral);
-  }
-
-  .profit-ledger-compare .is-right .profit-ledger-compare__heading span {
-    color: var(--pr-green);
-  }
-
-  .profit-ledger-compare__heading strong {
-    font-size: 0.95rem;
-  }
-
-  .profit-ledger-compare__amount,
-  .profit-ledger-compare dl {
-    min-height: 8rem;
-    margin: 0.8rem 0 0;
-    padding: 0.8rem;
-    border: 1px solid var(--pr-border);
-    border-radius: 0.6rem;
-    background: var(--pr-bg);
-  }
-
-  .profit-ledger-compare__amount small,
-  .profit-ledger-compare__amount strong {
-    display: block;
-  }
-
-  .profit-ledger-compare__amount small {
-    color: var(--pr-muted);
-  }
-
-  .profit-ledger-compare__amount strong {
-    margin-top: 0.5rem;
-    color: var(--pr-coral);
-    font-size: 1.6rem;
-  }
-
-  .profit-ledger-compare dl > div {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.24rem 0;
-    font-size: 0.77rem;
-  }
-
-  .profit-ledger-compare dt {
-    color: var(--pr-text);
-  }
-
-  .profit-ledger-compare dd {
-    margin: 0;
-    flex-shrink: 0;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .profit-ledger-compare p {
-    margin: 0.8rem 0 0;
-    color: var(--pr-text);
-    font-size: 0.77rem;
-    line-height: 1.65;
-  }
-
-  .profit-proof-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.7rem;
-    margin: 1.5rem 0 2rem;
-  }
-
-  .profit-proof-grid section {
-    padding: 0.9rem;
-    border: 1px solid #b8d8ca;
-    border-radius: 0.82rem;
-    background: var(--pr-green-soft);
-  }
-
-  .profit-proof-grid span,
-  .profit-proof-grid code {
-    display: block;
-  }
-
-  .profit-proof-grid span {
-    color: var(--pr-green);
-    font-size: 0.68rem;
-    font-weight: 900;
-  }
-
-  .profit-proof-grid code {
-    margin: 0.35rem 0;
-    color: var(--pr-ink);
-    font-size: 0.75rem;
-    white-space: normal;
-  }
-
-  .profit-proof-grid p {
-    margin: 0;
-    color: var(--pr-text);
-    font-size: 0.72rem;
-    line-height: 1.55;
-  }
-
-  .profit-cost-lanes {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.8rem;
-    margin: 1.5rem 0 2rem;
-  }
-
-  .profit-cost-lanes > section {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: 1rem;
-    border: 1px solid var(--pr-border);
-    border-radius: 0.9rem;
-    background: var(--pr-panel);
-  }
-
-  .profit-cost-lanes .is-variable {
-    border-color: #b5d2e7;
-    background: var(--pr-blue-soft);
-  }
-
-  .profit-cost-lanes .is-sunk {
-    border-color: #b8d8ca;
-    background: var(--pr-green-soft);
-  }
-
-  .profit-cost-lanes .is-reserve {
-    border-color: #dcc88f;
-    background: var(--pr-amber-soft);
-  }
-
-  .profit-cost-lanes small,
-  .profit-cost-lanes strong,
-  .profit-cost-lanes span,
-  .profit-cost-lanes code {
-    display: block;
-  }
-
-  .profit-cost-lanes small {
-    color: var(--pr-blue);
-    font-size: 0.68rem;
-    font-weight: 900;
-  }
-
-  .profit-cost-lanes .is-sunk small {
-    color: var(--pr-green);
-  }
-
-  .profit-cost-lanes .is-reserve small {
-    color: var(--pr-amber);
-  }
-
-  .profit-cost-lanes strong {
-    min-height: 3.1rem;
-    margin: 0.3rem 0 0.6rem;
-    font-size: 0.9rem;
-    line-height: 1.5;
-  }
-
-  .profit-cost-lanes span {
-    margin-top: 0.3rem;
-    padding: 0.42rem 0.5rem;
-    border-radius: 0.48rem;
-    color: var(--pr-text);
-    background: color-mix(in srgb, var(--pr-bg) 82%, transparent);
-    font-size: 0.73rem;
-  }
-
-  .profit-cost-lanes code {
-    margin-top: auto;
-    padding-top: 0.75rem;
-    color: var(--pr-text);
-    font-size: 0.69rem;
     white-space: normal;
   }
 
@@ -1211,42 +537,6 @@ private: false
     text-align: center;
   }
 
-  .profit-decision-path {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.7rem;
-    margin: 1.2rem 0 2rem;
-  }
-
-  .profit-decision-path section {
-    padding: 0.9rem;
-    border: 1px solid var(--pr-border);
-    border-radius: 0.82rem;
-    background: var(--pr-panel);
-  }
-
-  .profit-decision-path small,
-  .profit-decision-path strong {
-    display: block;
-  }
-
-  .profit-decision-path small {
-    color: var(--pr-violet);
-    font-weight: 900;
-  }
-
-  .profit-decision-path strong {
-    margin: 0.3rem 0;
-    font-size: 0.9rem;
-  }
-
-  .profit-decision-path p {
-    margin: 0;
-    color: var(--pr-text);
-    font-size: 0.76rem;
-    line-height: 1.6;
-  }
-
   .profit-sheet {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1307,53 +597,6 @@ private: false
     font-size: 0.68rem;
   }
 
-  .profit-boundaries {
-    margin: 1.5rem 0 2rem;
-    overflow: hidden;
-    border: 1px solid #dfc58f;
-    border-radius: 0.9rem;
-    background: var(--pr-panel);
-  }
-
-  .profit-boundaries header {
-    padding: 0.85rem;
-    background: var(--pr-amber-soft);
-  }
-
-  .profit-boundaries header span,
-  .profit-boundaries header strong {
-    display: block;
-  }
-
-  .profit-boundaries header span {
-    color: var(--pr-amber);
-    font-size: 0.68rem;
-    font-weight: 900;
-  }
-
-  .profit-boundaries header strong {
-    margin-top: 0.18rem;
-  }
-
-  .profit-boundaries > div {
-    display: grid;
-    grid-template-columns: minmax(8rem, 0.45fr) minmax(0, 1.55fr);
-    gap: 0.7rem;
-    padding: 0.72rem 0.85rem;
-    border-top: 1px solid var(--pr-border);
-  }
-
-  .profit-boundaries b {
-    color: var(--pr-amber);
-  }
-
-  .profit-boundaries p {
-    margin: 0;
-    color: var(--pr-text);
-    font-size: 0.78rem;
-    line-height: 1.55;
-  }
-
   @media (max-width: 980px) {
     .profit-data-map__sources {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1361,11 +604,8 @@ private: false
   }
 
   @media (max-width: 800px) {
-    .profit-hero,
     .profit-equation-stack,
-    .profit-cost-lanes,
-    .profit-refund-calc,
-    .profit-decision-path {
+    .profit-refund-calc {
       grid-template-columns: 1fr;
     }
 
@@ -1375,33 +615,6 @@ private: false
   }
 
   @media (max-width: 620px) {
-    .profit-hero {
-      padding: 1rem;
-    }
-
-    .profit-hero__title {
-      font-size: clamp(2rem, 11vw, 3rem);
-    }
-
-    .profit-savings__figures {
-      grid-template-columns: 1fr;
-      gap: 0.5rem;
-    }
-
-    .profit-savings__figures > div {
-      padding: 0.7rem 0.85rem;
-    }
-
-    .profit-savings__figures span {
-      font-size: 0.82rem;
-    }
-
-    .profit-savings__figures strong {
-      font-size: 1.2rem;
-    }
-
-    .profit-old-model__flow span,
-    .profit-old-model__flow strong,
     .profit-window__bands small,
     .profit-window__bands span,
     .profit-sheet span {
@@ -1409,31 +622,14 @@ private: false
       line-height: 1.5;
     }
 
-    .profit-ledger-compare {
-      grid-template-columns: 1fr;
-    }
-
     .profit-data-map__sources,
     .profit-data-map__outputs,
-    .profit-sheet,
-    .profit-proof-grid {
+    .profit-sheet {
       grid-template-columns: 1fr;
     }
 
     .profit-sheet > section.is-quality {
       grid-column: auto;
-    }
-
-    .profit-old-model__risks {
-      grid-template-columns: 1fr;
-    }
-
-    .profit-old-model__risks section:nth-child(odd) {
-      border-right: 0;
-    }
-
-    .profit-boundaries > div {
-      grid-template-columns: 1fr;
     }
   }
 `}</style>

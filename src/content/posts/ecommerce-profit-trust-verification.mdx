@@ -69,7 +69,7 @@ private: false
   <section><small>04 / 使用</small><strong>展示层</strong><span>利润、趋势、异常、经营决策</span></section>
 </div>
 
-这里的四层讲的是**数据从输入到呈现的处理环节**；《[电商利润模型重构：事实直接核算，退款风险单独预测](/articles/ecommerce-link-profit-model-rebuild/)》提到的「事实、指标、预测」则是在区分**数字本身的性质**。两种分类维度不同，不必强行对应层数。
+这里的四层讲的是**数据从输入到呈现的处理环节**；《[电商利润模型重构：从经营事实到预计利润](/articles/ecommerce-link-profit-model-rebuild/)》提到的「事实、指标、预测」则是在区分**数字本身的性质**。两种分类维度不同，不必强行对应层数。
 
 真正容易出错的，往往不是最右边那个利润率，而是中间的**<span className="viewpoint-affirm">业务判断与数据归属</span>**。
 
@@ -179,7 +179,7 @@ private: false
 
 另一种模型也可以先记录已发生退款，再只预测未来增量；两种做法需要各自保持完整、一致，**不能把两套扣减逻辑直接叠加**。尤其当结算基数已经扣过退款时，使用完整历史退款率前必须确认它代表哪一批订单、是否会重复覆盖已退款部分。
 
-关于“事实与预测为什么必须分开”，我曾在《[电商利润模型重构：事实直接核算，退款风险单独预测](/articles/ecommerce-link-profit-model-rebuild/)》中专门讨论。这里想进一步强调的是：**正确的预测对象，还要匹配正确的成本性质和业务周期。**
+关于“事实与预测为什么必须分开”，可以读《[过去是事实，未来才需要预测](/articles/facts-and-forecasts/)》。这里想进一步强调的是：**正确的预测对象，还要匹配正确的成本性质和业务周期。**
 
 实际经营还可能设置额外风险保留，例如本文记录的模型设计曾提及 5% 经营保留；其是否仍在生产中启用、以哪个金额为基数，**待核实**。这种保留属于预测利润的调整项目，不是已经发生的真实支出，更不应同时在“总支出”与最终利润中扣两遍。
 
@@ -368,7 +368,7 @@ private: false
   <div>以事实验证代替情绪质疑，<br />以独立判断代替认知焦虑。</div>
 </div>
 
-延伸阅读：[电商利润模型重构：事实直接核算，退款风险单独预测](/articles/ecommerce-link-profit-model-rebuild/)
+延伸阅读：[电商利润模型重构：从经营事实到预计利润](/articles/ecommerce-link-profit-model-rebuild/)
 
 <style>{`
   .trust-hero, .trust-pipeline, .trust-ledger, .trust-unassigned, .trust-states, .trust-checks, .trust-contrast, .trust-denial-path, .trust-complexity-types, .trust-questions, .trust-ending { margin: 1.8rem 0 2.2rem; }
