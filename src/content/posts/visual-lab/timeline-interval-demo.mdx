@@ -1,0 +1,26 @@
+---
+title: "时间轴与区间关系"
+description: "在统一时间轴上调整排班和打卡区间，实时观察重叠时长与匹配结果。"
+date: 2026-12-17T15:00:00+08:00
+category: "视觉实验室"
+tags:
+  - "视觉设计"
+minutes: 2
+featured: false
+pinned: false
+archived: false
+draft: false
+private: false
+---
+
+import TimelineIntervalDemo from '../../../components/TimelineIntervalDemo.astro';
+
+两段时间是否重叠、重叠了多久，用同一条时间轴展示，比单独比较起止时间更容易理解。
+
+<TimelineIntervalDemo />
+
+假设打卡组为 10:55–12:55，与排班 1 重叠 5 分钟，与排班 2 重叠 115 分钟。因此，若按**重叠时长最大**的规则匹配，它归属排班 2。
+
+重叠时长 = max(0, min(两个结束时间) − max(两个开始时间))。没有重叠则不匹配，重叠时长相同且大于零则待判断。
+
+这是使用虚构时间数据的教学演示，不代表生产考勤系统的完整匹配规则。同样的图示可用于任务时间窗、活动有效期、资源占用等区间关系。

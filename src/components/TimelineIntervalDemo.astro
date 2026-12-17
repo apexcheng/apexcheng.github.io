@@ -1,0 +1,138 @@
+---
+const rows = [
+  { name: '排班 1', start: 540, end: 660, color: 'shift-one' },
+  { name: '排班 2', start: 660, end: 780, color: 'shift-two' },
+  { name: '打卡组', start: 655, end: 775, color: 'punch' },
+];
+const time = (n: number) => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+const position = (n: number) => (n - 540) / 240 * 100;
+---
+
+<section class="interval-lab" data-interval-lab aria-label="时间轴与区间关系交互演示">
+  <div class="lab-toolbar">
+    <strong>排班与打卡时间轴</strong>
+    <button type="button" data-reset>重置示例</button>
+  </div>
+  <div class="timeline">
+    <div class="axis" aria-hidden="true">
+      {[9, 10, 11, 12, 13].map(hour => <span style={`left:${(hour - 9) * 25}%`}>{hour}:00</span>)}
+    </div>
+    {rows.map((row, i) => <div class="timeline-row">
+      <div class="row-name"><strong>{row.name}</strong><small data-time-label={i}>{time(row.start)}–{time(row.end)}</small></div>
+      <div class="track">
+        <div class:list={['interval', row.color]} data-bar={i} style={`left:${position(row.start)}%;width:${position(row.end) - position(row.start)}%`}></div>
+        {i < 2 && <div class="overlap" data-overlap={i} style={`left:${position(Math.max(row.start, rows[2].start))}%;width:${Math.max(0, position(Math.min(row.end, rows[2].end)) - position(Math.max(row.start, rows[2].start)))}%`}></div>}
+      </div>
+    </div>)}
+    <div class="legend"><span></span> 与打卡组重叠的区间</div>
+  </div>
+  <div class="results" aria-live="polite">
+    <div><small>排班 1 重叠</small><strong data-duration="0">5 分钟</strong></div>
+    <div><small>排班 2 重叠</small><strong data-duration="1">115 分钟</strong></div>
+    <div class="match"><small>匹配结果</small><strong data-match>排班 2</strong></div>
+  </div>
+  <div class="lab-controls">
+    <p>拖动滑块调整时间（每格 5 分钟）</p>
+    {rows.map((row, i) => <div class="control-row">
+      <strong><i class={row.color}></i>{row.name}</strong>
+      {(['start', 'end'] as const).map(edge => <label>
+        <span>{edge === 'start' ? '开始' : '结束'} <output data-value={i + '-' + edge}>{time(row[edge])}</output></span>
+        <input type="range" min="540" max="780" step="5" value={row[edge]} data-row={i} data-edge={edge} data-initial={row[edge]} aria-label={row.name + (edge === 'start' ? '开始时间' : '结束时间')} aria-valuetext={time(row[edge])} />
+      </label>)}
+    </div>)}
+  </div>
+</section>
+
+<script>
+  const formatTime = (n: number) => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+  const percent = (n: number) => (n - 540) / 240 * 100;
+  const intersection = (a: number[], b: number[]) => {
+    const start = Math.max(a[0], b[0]);
+    return { start, minutes: Math.max(0, Math.min(a[1], b[1]) - start) };
+  };
+  const match = (a: number, b: number) => a === 0 && b === 0 ? '无重叠，未匹配' : a === b ? '重叠相同，待判断' : a > b ? '排班 1' : '排班 2';
+
+  document.querySelectorAll<HTMLElement>('[data-interval-lab]').forEach(lab => {
+    const inputs = Array.from(lab.querySelectorAll<HTMLInputElement>('input[type="range"]'));
+    function render() {
+      const ranges = [0, 1, 2].map(i => inputs.filter(input => Number(input.dataset.row) === i).map(input => Number(input.value)));
+      inputs.forEach(input => {
+        const label = formatTime(Number(input.value));
+        lab.querySelector(`[data-value="${input.dataset.row}-${input.dataset.edge}"]`)!.textContent = label;
+        input.setAttribute('aria-valuetext', label);
+      });
+      ranges.forEach(([start, end], i) => {
+        const bar = lab.querySelector<HTMLElement>(`[data-bar="${i}"]`)!;
+        bar.style.left = percent(start) + '%';
+        bar.style.width = (percent(end) - percent(start)) + '%';
+        lab.querySelector(`[data-time-label="${i}"]`)!.textContent = formatTime(start) + '–' + formatTime(end);
+      });
+      const durations = ranges.slice(0, 2).map((range, i) => {
+        const { start, minutes } = intersection(range, ranges[2]);
+        const bar = lab.querySelector<HTMLElement>(`[data-overlap="${i}"]`)!;
+        bar.style.left = percent(start) + '%';
+        bar.style.width = minutes / 240 * 100 + '%';
+        lab.querySelector(`[data-duration="${i}"]`)!.textContent = minutes + ' 分钟';
+        return minutes;
+      });
+      lab.querySelector('[data-match]')!.textContent = match(durations[0], durations[1]);
+    }
+    inputs.forEach(input => input.addEventListener('input', () => {
+      const pair = inputs.find(other => other.dataset.row === input.dataset.row && other !== input)!;
+      const value = Number(input.value);
+      if (input.dataset.edge === 'start' && value > Number(pair.value)) input.value = pair.value;
+      if (input.dataset.edge === 'end' && value < Number(pair.value)) input.value = pair.value;
+      render();
+    }));
+    lab.querySelector('[data-reset]')!.addEventListener('click', () => {
+      inputs.forEach(input => input.value = input.dataset.initial!);
+      render();
+    });
+    render();
+  });
+</script>
+
+<style>
+  .interval-lab { margin:1.5rem 0; padding:clamp(12px, 3vw, 24px); border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:14px; font-size:14px; line-height:1.5; font-variant-numeric:tabular-nums; }
+  .lab-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:24px; }
+  .lab-toolbar strong { font-size:18px; }
+  .lab-toolbar button { font:inherit; font-size:12px; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:7px; padding:7px 11px; cursor:pointer; white-space:nowrap; }
+  .timeline { display:grid; grid-template-columns:100px minmax(0,1fr); gap:12px; align-items:center; padding-right:14px; }
+  .axis { grid-column:2; position:relative; height:24px; color:var(--muted); font-size:12px; }
+  .axis span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
+  .timeline-row { display:contents; }
+  .row-name { display:flex; flex-direction:column; gap:2px; }
+  .row-name small { color:var(--muted); font-size:11px; white-space:nowrap; }
+  .track { height:42px; position:relative; border-right:1px solid var(--line); background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 25%); }
+  .interval { position:absolute; top:4px; height:34px; border-radius:5px; }
+  .shift-one { background:#99a4b3; }
+  .shift-two { background:#48a58a; }
+  .punch { background:#4685cf; }
+  .overlap { position:absolute; bottom:4px; height:7px; background:#163c7d; border-radius:0 0 3px 3px; }
+  .legend { grid-column:2; display:flex; align-items:center; gap:6px; color:var(--muted); font-size:12px; }
+  .legend span { width:20px; height:6px; border-radius:2px; background:#163c7d; }
+  .results { display:grid; grid-template-columns:1fr 1fr 1.2fr; gap:8px; margin:22px 0; }
+  .results > div { min-width:0; padding:12px; border:1px solid var(--line); border-radius:8px; background:var(--paper-soft); }
+  .results small, .results strong { display:block; }
+  .results small { color:var(--muted); font-size:12px; }
+  .results strong { font-size:clamp(14px,2vw,19px); margin-top:4px; overflow-wrap:anywhere; }
+  .results .match { border-color:#48a58a; }
+  .lab-controls { border-top:1px solid var(--line); padding-top:14px; }
+  .lab-controls p { margin:0 0 12px; font-size:12px; color:var(--muted); }
+  .control-row { display:grid; grid-template-columns:100px 1fr 1fr; gap:12px; align-items:center; padding:10px 0; }
+  .control-row strong { display:flex; align-items:center; gap:6px; font-size:13px; }
+  .control-row i { width:9px; height:9px; border-radius:2px; }
+  .control-row label { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .control-row label span { display:flex; justify-content:space-between; gap:4px; color:var(--muted); font-size:12px; }
+  .control-row output { font-weight:650; color:var(--ink); }
+  .control-row input { width:100%; margin:0; accent-color:#4685cf; cursor:pointer; }
+  @media(max-width:520px) {
+    .timeline { grid-template-columns:76px minmax(0,1fr); gap:8px; padding-right:10px; }
+    .axis { font-size:10px; }
+    .row-name small { font-size:10px; }
+    .results { grid-template-columns:1fr 1fr; }
+    .results .match { grid-column:1 / -1; }
+    .control-row { grid-template-columns:1fr 1fr; }
+    .control-row strong { grid-column:1 / -1; }
+  }
+</style>
