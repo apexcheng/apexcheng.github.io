@@ -1,0 +1,142 @@
+---
+const tasks = [
+  { shop: '旗舰店 A', product: '折叠蓝牙键盘', amount: 159, action: '向平台申诉', minutes: 523 },
+  { shop: '专卖店 B', product: '无线静音鼠标', amount: 79, action: '核对退回物流', minutes: 610 },
+  { shop: '数码店 C', product: '多设备无线键盘', amount: 129, action: '提交签收凭证', minutes: 680 },
+  { shop: '旗舰店 A', product: '无线键鼠套装', amount: 89, action: '向平台申诉', minutes: 1369 },
+  { shop: '旗舰店 D', product: '人体工学鼠标', amount: 169, action: '核对退款明细', minutes: 1740 },
+  { shop: '专卖店 B', product: '便携蓝牙键盘', amount: 119, action: '检查仓库入库', minutes: 2160 },
+  { shop: '数码店 C', product: '机械键盘', amount: 239, action: '向平台申诉', minutes: 2880 },
+  { shop: '配件店 E', product: '平板保护套', amount: 69, action: '核对退回物流', minutes: 4320 },
+];
+const shops = [...new Set(tasks.map(task => task.shop))];
+const isUrgent = (minutes: number) => minutes <= 720;
+const deadline = (minutes: number) => minutes >= 1440
+  ? `${Math.floor(minutes / 1440)} 天${minutes % 1440 ? ` ${Math.floor(minutes % 1440 / 60)} 小时` : ''}`
+  : `${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分`;
+---
+
+<section class="business-todo" data-business-todo aria-label="异常单运营待办演示">
+  <div class="todo-heading">
+    <div>
+      <strong class="todo-title">异常单 · 运营待办</strong>
+      <span class="todo-meta">12 月 2 日 13:30 · 模拟快照</span>
+    </div>
+    <span class="todo-sample">演示数据</span>
+  </div>
+  <div class="todo-indicators" aria-live="polite">
+    <div class="todo-metric"><span>待处理</span><strong data-count>{tasks.length}</strong><small>笔异常单</small></div>
+    <div class="todo-metric"><span>涉及店铺</span><strong data-shops>{shops.length}</strong><small>家店铺</small></div>
+    <div class="todo-metric todo-risk"><span>12 小时内到期</span><strong data-urgent-count>{tasks.filter(task => isUrgent(task.minutes)).length}</strong><small>笔需优先处理</small></div>
+  </div>
+  <div class="todo-toolbar">
+    <div class="todo-segments" role="group" aria-label="截止时间筛选">
+      <button type="button" data-filter="all" aria-pressed="true">全部待办</button>
+      <button type="button" data-filter="urgent" aria-pressed="false">12 小时内到期</button>
+    </div>
+    <label class="todo-select">店铺
+      <select data-shop-filter>
+        <option value="">全部店铺</option>
+        {shops.map(shop => <option value={shop}>{shop}</option>)}
+      </select>
+    </label>
+  </div>
+  <div class="todo-table-wrap">
+    <table class="todo-table">
+      <thead><tr><th scope="col">店铺 / 商品</th><th scope="col">退款金额</th><th scope="col">建议动作</th><th scope="col">剩余时间</th></tr></thead>
+      <tbody>
+        {tasks.map(task => <tr data-task data-shop={task.shop} data-urgent={String(isUrgent(task.minutes))}>
+          <td><strong>{task.shop}</strong><small>{task.product}</small></td>
+          <td class="todo-amount">¥{task.amount.toFixed(2)}</td>
+          <td>{task.action}</td>
+          <td><span class:list={['todo-deadline', { 'is-urgent': isUrgent(task.minutes) }]}>{deadline(task.minutes)}</span></td>
+        </tr>)}
+      </tbody>
+    </table>
+    <div class="todo-empty" data-empty hidden>当前筛选条件下没有待办事项。</div>
+  </div>
+  <div class="todo-footer">当前展示 <strong data-visible>{tasks.length}</strong> 笔待办 · 按截止时间升序</div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-business-todo]').forEach(card => {
+    const buttons = [...card.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const select = card.querySelector<HTMLSelectElement>('[data-shop-filter]')!;
+    const rows = [...card.querySelectorAll<HTMLTableRowElement>('[data-task]')];
+    let filter = 'all';
+
+    function render() {
+      const visible = rows.filter(row =>
+        (!select.value || row.dataset.shop === select.value) &&
+        (filter === 'all' || row.dataset.urgent === 'true')
+      );
+      rows.forEach(row => { row.hidden = !visible.includes(row); });
+      buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === filter)));
+      card.querySelector('[data-count]')!.textContent = String(visible.length);
+      card.querySelector('[data-shops]')!.textContent = String(new Set(visible.map(row => row.dataset.shop)).size);
+      card.querySelector('[data-urgent-count]')!.textContent = String(visible.filter(row => row.dataset.urgent === 'true').length);
+      card.querySelector('[data-visible]')!.textContent = String(visible.length);
+      card.querySelector<HTMLElement>('[data-empty]')!.hidden = visible.length !== 0;
+    }
+
+    buttons.forEach(button => button.addEventListener('click', () => {
+      filter = button.dataset.filter!;
+      render();
+    }));
+    select.addEventListener('change', render);
+  });
+</script>
+
+<style>
+  .business-todo {
+    --todo-blue: #1859ba;
+    --todo-red: #b33436;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    margin: 1.5rem 0;
+    padding: clamp(12px, 2.2vw, 24px);
+    font-size: 14px;
+    line-height: 1.5;
+    box-shadow: 0 8px 28px #1018280b;
+  }
+  :global(html[data-theme="dark"]) .business-todo { --todo-blue: #9bc0ff; --todo-red: #ffaaaa; }
+  .todo-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .todo-title { display: block; font-size: 20px; font-weight: 750; line-height: 1.3; }
+  .todo-meta { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .todo-sample { color: var(--muted); font-size: 12px; }
+  .todo-indicators { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin: 20px 0; }
+  .todo-metric { padding: 14px; background: var(--paper-soft); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; gap: 5px; }
+  .todo-metric span { color: var(--muted); font-size: 12px; }
+  .todo-metric strong { font-size: 32px; color: var(--todo-blue); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .todo-metric small { color: var(--muted); font-size: 11px; }
+  .todo-risk { background: color-mix(in srgb, var(--todo-red) 7%, var(--paper)); }
+  .todo-risk strong { color: var(--todo-red); }
+  .todo-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .todo-segments { display: inline-flex; gap: 3px; padding: 3px; background: var(--paper-soft); border-radius: 9px; border: 1px solid var(--line); }
+  .todo-segments button { border: 1px solid transparent; color: var(--muted); border-radius: 6px; background: transparent; padding: 7px 10px; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .todo-segments button[aria-pressed="true"] { color: var(--todo-blue); background: var(--paper); border-color: var(--line); font-weight: 700; }
+  .todo-select { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+  .todo-select select { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; font: inherit; }
+  .todo-segments button:focus-visible, .todo-select select:focus-visible { outline: 2px solid var(--todo-blue); outline-offset: 2px; }
+  .todo-table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 10px; }
+  .business-todo .todo-table { display: table; border-collapse: collapse; width: 100%; min-width: 490px; margin: 0; font-size: 13px; }
+  .business-todo .todo-table th, .business-todo .todo-table td { padding: 10px 12px; text-align: left; border: 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .business-todo .todo-table th { color: var(--muted); font-weight: 600; background: var(--paper-soft); white-space: nowrap; }
+  .business-todo .todo-table tr:last-child td { border-bottom: 0; }
+  .todo-table td strong, .todo-table td small { display: block; }
+  .todo-table td small { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .todo-amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .todo-deadline { display: inline-block; white-space: nowrap; color: var(--muted); font-size: 12px; }
+  .todo-deadline.is-urgent { color: var(--todo-red); font-weight: 700; padding: 4px 7px; background: color-mix(in srgb, var(--todo-red) 9%, var(--paper)); border-radius: 5px; }
+  .todo-empty { color: var(--muted); text-align: center; padding: 22px 12px; }
+  .business-todo [hidden] { display: none !important; }
+  .todo-footer { color: var(--muted); font-size: 12px; margin-top: 12px; }
+  @media (max-width: 520px) {
+    .todo-indicators { gap: 5px; }
+    .todo-metric { padding: 9px 7px; }
+    .todo-metric strong { font-size: 26px; }
+    .todo-metric span, .todo-metric small { font-size: 11px; }
+  }
+</style>
