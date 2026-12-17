@@ -1,0 +1,25 @@
+---
+title: "Excel 表格结构与数据联动"
+description: "用可编辑的排班表和自动统计表，展示工作表之间的结构、数据关系和计算结果。"
+date: 2026-12-17T14:50:00+08:00
+category: "视觉实验室"
+tags:
+  - "Excel"
+  - "视觉设计"
+minutes: 2
+featured: false
+pinned: false
+archived: false
+draft: false
+private: false
+---
+
+import ExcelScheduleLinkage from '../../../components/ExcelScheduleLinkage.astro';
+
+解释 Excel 公式时，有时最直观的方式不是先展示公式，而是让读者直接操作源表，观察计算结果如何变化。
+
+<ExcelScheduleLinkage />
+
+右侧每个数字对应左侧同一班次中某位主播出现的次数。比如第 1 班的张三共有 4 次；修改左侧任意单元格，右侧就会重新统计。
+
+这类表达适用于排班、库存、清洗、查找和汇总等工作表教学。示例仅演示单元格与计算结果的关系，使用虚构人员和排班数据。

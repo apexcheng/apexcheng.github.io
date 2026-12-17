@@ -1,0 +1,127 @@
+---
+const people = ['张三', '李四', '王五'];
+const shifts = ['1班', '2班', '3班', '4班', '5班'];
+const schedule = [
+  ['张三', '', '张三', '李四', '王五'],
+  ['张三', '', '张三', '李四', '王五'],
+  ['张三', '', '李四', '李四', '王五'],
+  ['张三', '', '李四', '李四', '王五'],
+  ['', '', '', '', ''],
+  ['', '', '', '', ''],
+];
+const personClass = (name: string) => name ? 'person-' + people.indexOf(name) : '';
+---
+
+<section class="schedule-lab" data-schedule-lab aria-label="排班表与统计表联动演示">
+  <div class="schedule-toolbar">
+    <div>
+      <strong>直播间排班与班次统计</strong>
+      <small>点击单元格切换主播：空白、张三、李四、王五</small>
+    </div>
+    <button type="button" class="reset-schedule" data-reset>重置演示</button>
+  </div>
+  <div class="schedule-grid">
+    <div class="schedule-panel">
+      <div class="sheet-label"><strong>直播间排班表</strong><span>输入区 · 可编辑</span></div>
+      <div class="sheet-scroll" role="region" aria-label="排班输入表" tabindex="0">
+        <table class="schedule-table" aria-label="直播间排班表">
+          <thead>
+            <tr class="coordinates"><th></th>{['A','B','C','D','E','F'].map(letter => <th scope="col">{letter}</th>)}</tr>
+            <tr><th class="row-number">1</th><th scope="col">日期</th>{shifts.map(shift => <th scope="col">{shift}</th>)}</tr>
+          </thead>
+          <tbody>
+            {schedule.map((row, ri) => <tr>
+              <th scope="row" class="row-number">{ri + 2}</th><th scope="row" class="schedule-date">12-0{ri + 1}</th>
+              {row.map((name, ci) => <td><button type="button" class:list={['schedule-cell', personClass(name)]} data-input data-person={name} data-initial={name} data-shift={ci} data-date={`12-0${ri + 1}`} aria-label={`12月${ri + 1}日 ${shifts[ci]}：${name || '空白'}，点击切换主播`}>{name || '　'}</button></td>)}
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="schedule-panel">
+      <div class="sheet-label"><strong>主播班次统计</strong><span>计算区 · 自动汇总</span></div>
+      <div class="sheet-scroll" role="region" aria-label="班次统计结果" tabindex="0">
+        <table class="schedule-table" aria-label="主播班次统计表">
+          <thead>
+            <tr class="coordinates"><th></th>{['A','B','C','D','E','F','G'].map(letter => <th scope="col">{letter}</th>)}</tr>
+            <tr><th class="row-number">1</th><th scope="col">主播</th>{shifts.map(shift => <th scope="col">{shift}</th>)}<th scope="col">合计</th></tr>
+          </thead>
+          <tbody>
+            {people.map((name, pi) => <tr>
+              <th scope="row" class="row-number">{pi + 2}</th><th scope="row" class={personClass(name)}>{name}</th>
+              {shifts.map((_, ci) => <td data-result data-name={name} data-column={ci}>{schedule.filter(row => row[ci] === name).length}</td>)}
+              <td class="total-cell" data-total={name}>{schedule.flat().filter(value => value === name).length}</td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="sheet-note" aria-live="polite">当前已安排 <strong data-assigned>{schedule.flat().filter(Boolean).length}</strong> 个班次</p>
+      <p class="formula-note"><code>COUNTIF('直播间排班表'!B2:B7, A2)</code><span>例如统计 1 班中张三出现的次数。</span></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const names = ['', '张三', '李四', '王五'];
+  document.querySelectorAll<HTMLElement>('[data-schedule-lab]').forEach(lab => {
+    const cells = [...lab.querySelectorAll<HTMLButtonElement>('[data-input]')];
+    function refresh() {
+      lab.querySelectorAll<HTMLElement>('[data-result]').forEach(cell => {
+        cell.textContent = String(cells.filter(item => item.dataset.person === cell.dataset.name && item.dataset.shift === cell.dataset.column).length);
+      });
+      lab.querySelectorAll<HTMLElement>('[data-total]').forEach(cell => {
+        cell.textContent = String(cells.filter(item => item.dataset.person === cell.dataset.total).length);
+      });
+      lab.querySelector('[data-assigned]')!.textContent = String(cells.filter(cell => cell.dataset.person).length);
+    }
+    function setPerson(cell: HTMLButtonElement, name: string) {
+      cell.dataset.person = name;
+      cell.textContent = name || '　';
+      cell.classList.remove('person-0', 'person-1', 'person-2');
+      if (name) cell.classList.add('person-' + (names.indexOf(name) - 1));
+      cell.setAttribute('aria-label', cell.dataset.date + ' 第' + (Number(cell.dataset.shift) + 1) + '班：' + (name || '空白') + '，点击切换主播');
+    }
+    cells.forEach(cell => cell.addEventListener('click', () => {
+      setPerson(cell, names[(names.indexOf(cell.dataset.person || '') + 1) % names.length]);
+      refresh();
+    }));
+    lab.querySelector('[data-reset]')!.addEventListener('click', () => {
+      cells.forEach(cell => setPerson(cell, cell.dataset.initial || ''));
+      refresh();
+    });
+  });
+</script>
+
+<style>
+  .schedule-lab { --sheet-blue:#345995; --sheet-green:#dceee4; --sheet-sky:#e1eafa; --sheet-amber:#faefd5; --sheet-name:#253549; margin:1.5rem 0; padding:clamp(12px,2vw,20px); border:1px solid var(--line); background:var(--paper); border-radius:14px; color:var(--ink); font-size:14px; line-height:1.5; }
+  .schedule-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
+  .schedule-toolbar strong { display:block; font-size:18px; }
+  .schedule-toolbar small { display:block; color:var(--muted); margin-top:4px; font-size:12px; }
+  .reset-schedule { border:1px solid var(--line); border-radius:7px; padding:7px 11px; background:var(--paper); color:var(--ink); cursor:pointer; font:inherit; font-size:12px; }
+  .schedule-grid { display:grid; grid-template-columns:1.15fr 1fr; gap:16px; align-items:start; }
+  .schedule-panel { min-width:0; }
+  .sheet-label { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:4px; margin-bottom:7px; }
+  .sheet-label strong { font-size:14px; }
+  .sheet-label span { font-size:11px; color:var(--muted); }
+  .sheet-scroll { overflow:auto; max-width:100%; border:1px solid var(--line); border-radius:6px; }
+  .schedule-lab .schedule-table { display:table; width:100%; min-width:350px; margin:0; font-size:12px; border-collapse:collapse; table-layout:fixed; font-variant-numeric:tabular-nums; }
+  .schedule-lab .schedule-table td, .schedule-lab .schedule-table th { border:1px solid var(--line); padding:0; text-align:center; vertical-align:middle; height:37px; white-space:nowrap; font-weight:500; }
+  .schedule-lab .schedule-table thead th { background:var(--sheet-blue); color:#fff; font-weight:650; height:32px; }
+  .schedule-lab .schedule-table .coordinates th { background:var(--paper-soft); color:var(--muted); height:23px; font-size:11px; font-weight:500; }
+  .schedule-lab .schedule-table th:first-child { width:27px; }
+  .schedule-lab .schedule-table .row-number { background:var(--paper-soft); color:var(--muted); font-size:11px; font-weight:400; }
+  .schedule-lab .schedule-table .schedule-date { font-weight:500; }
+  .schedule-cell { display:block; width:100%; min-height:36px; border:0; padding:3px 0; border-radius:0; background:transparent; color:var(--ink); font:inherit; cursor:pointer; }
+  .schedule-cell:hover { box-shadow:inset 0 0 0 2px var(--sheet-blue); }
+  .schedule-cell:focus-visible, .reset-schedule:focus-visible { outline:2px solid var(--sheet-blue); outline-offset:-2px; }
+  .schedule-lab .person-0 { background:var(--sheet-green); color:var(--sheet-name); }
+  .schedule-lab .person-1 { background:var(--sheet-sky); color:var(--sheet-name); }
+  .schedule-lab .person-2 { background:var(--sheet-amber); color:var(--sheet-name); }
+  .schedule-lab .total-cell { background:var(--paper-soft); font-weight:700; }
+  .schedule-lab .sheet-note { margin:10px 0 0; color:var(--muted); font-size:12px; }
+  .schedule-lab .sheet-note strong { color:var(--ink); font-size:17px; margin:0 3px; }
+  .schedule-lab .formula-note { margin:12px 0 0; padding:10px; background:var(--paper-soft); border-radius:6px; font-size:12px; }
+  .formula-note code, .formula-note span { display:block; overflow-wrap:anywhere; }
+  .formula-note span { margin-top:4px; color:var(--muted); }
+  @media(max-width:800px) { .schedule-grid { grid-template-columns:1fr; } }
+</style>
