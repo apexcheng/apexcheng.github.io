@@ -1,0 +1,50 @@
+---
+title: "候选匹配与关系矩阵"
+description: "通过原始时间记录与候选关系矩阵，展示多个对象之间的匹配依据。"
+date: 2026-12-17T15:30:00+08:00
+category: "视觉实验室"
+tags:
+  - "视觉设计"
+minutes: 2
+featured: false
+pinned: false
+archived: false
+draft: false
+private: false
+---
+
+当两组对象需要逐一比较时，矩阵可以同时展示所有候选关系，而不只是最终匹配结果。以下使用教学时间数据。
+
+<div class="matching-matrix-lab">
+  <div class="mml-label">排班记录</div>
+  <table><thead><tr><th>排班</th><th>开始</th><th>结束</th></tr></thead><tbody><tr><td>排班1</td><td>10:30</td><td>14:00</td></tr><tr><td>排班2</td><td>17:30</td><td>21:00</td></tr></tbody></table>
+  <div class="mml-label">打卡记录</div>
+  <table><thead><tr><th>打卡组</th><th>上班</th><th>下班</th></tr></thead><tbody><tr><td>第1组</td><td>10:26</td><td>14:06</td></tr><tr><td>第2组</td><td>17:24</td><td>21:03</td></tr></tbody></table>
+  <div class="mml-heading">计算候选匹配关系</div>
+  <table class="mml-matrix" aria-label="排班与打卡候选关系"><thead><tr><th scope="col">排班</th><th scope="col">第1组打卡</th><th scope="col">第2组打卡</th></tr></thead><tbody>
+    <tr><th scope="row">排班1</th><td><div class="mml-valid"><strong>4 分钟</strong><span>可以匹配</span></div></td><td><div class="mml-invalid"><strong>不匹配</strong><span>没有重叠</span></div></td></tr>
+    <tr><th scope="row">排班2</th><td><div class="mml-invalid"><strong>不匹配</strong><span>没有重叠</span></div></td><td><div class="mml-valid"><strong>6 分钟</strong><span>可以匹配</span></div></td></tr>
+  </tbody></table>
+  <div class="mml-label">数值表示开始时间的绝对偏差，不是重叠时长。</div>
+</div>
+
+本例先判断两个时间区间是否存在正时长的交集，再展示开始时间的绝对偏差。排班1与第1组相差4分钟，排班2与第2组相差6分钟；两组交叉组合没有时间重叠。这里的“可以匹配”仅表示教学示例中的候选资格，并非完整的生产考勤判定规则。
+
+同样的矩阵可以用于商品候选评分、相似度比较、资源分配等场景。行列分别表示两组对象，单元格展示判断依据及候选状态。
+
+<style>{`
+.matching-matrix-lab { margin:16px 0; padding:clamp(12px,2vw,22px); border:1px solid var(--line); border-radius:14px; color:var(--ink); background:var(--paper); font-size:14px; }
+.matching-matrix-lab .mml-label { color:var(--muted); font-size:12px; margin:8px 0; }
+.matching-matrix-lab table { display:table; width:100%; table-layout:fixed; border-collapse:collapse; margin:0 0 18px; border:0; font-size:14px; }
+.matching-matrix-lab table :is(th,td) { text-align:left; padding:9px 5px; border:0; border-bottom:1px solid var(--line); background:transparent; }
+.matching-matrix-lab .mml-heading { border-top:1px solid var(--line); padding:16px 0 8px; font-weight:700; }
+.matching-matrix-lab .mml-matrix th:first-child { width:23%; }
+.matching-matrix-lab .mml-matrix td,.matching-matrix-lab .mml-matrix thead th:not(:first-child) { text-align:center; }
+.matching-matrix-lab .mml-valid,.matching-matrix-lab .mml-invalid { border-radius:6px; padding:12px 4px; min-height:64px; display:flex; flex-direction:column; justify-content:center; gap:5px; }
+.matching-matrix-lab .mml-valid { background:#e8f3ec; color:#17683d; }
+.matching-matrix-lab .mml-invalid { background:var(--paper-soft); color:var(--muted); }
+.matching-matrix-lab .mml-valid strong { font-size:18px; color:#17683d; }
+.matching-matrix-lab .mml-invalid strong { font-weight:500; }
+.matching-matrix-lab .mml-matrix span { font-size:12px; }
+@media(max-width:480px) { .matching-matrix-lab table { font-size:12px; } .matching-matrix-lab .mml-valid strong { font-size:15px; } }
+`}</style>
