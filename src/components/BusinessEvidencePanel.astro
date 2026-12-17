@@ -1,0 +1,106 @@
+---
+const scenarios = [
+  {
+    id: 'original', label: '原包裹退回',
+    relation: '原发货运单直接退回', carrier: '示例快递',
+    outbound: 'DEMO-OUT-001', returnNo: 'DEMO-OUT-001',
+    delivery: '退回已签收', received: true, inbound: false,
+    events: ['12月10日 09:10 · 卖家发货', '12月12日 16:20 · 原包裹开始退回', '12月14日 10:30 · 退回已签收'],
+    note: '本例没有单独的退货运单，退回物流包含在原发货轨迹中。',
+    conclusion: '核对仓库入库记录', explanation: '承运商已签收，但仓库尚未确认入库。两项事实不能合并判断。',
+  },
+  {
+    id: 'returning', label: '独立运单 · 运输中',
+    relation: '买家另发退货运单', carrier: '示例快递',
+    outbound: 'DEMO-OUT-002', returnNo: 'DEMO-RET-002',
+    delivery: '退回运输中', received: false, inbound: false,
+    events: ['12月13日 14:05 · 买家寄出', '12月14日 08:40 · 运输至中转站'],
+    note: '退回轨迹来自独立退货运单，原发货运单不代表退货进度。',
+    conclusion: '继续核对退回物流', explanation: '退回物流尚在运输中，当前也没有商品入库记录。',
+  },
+  {
+    id: 'stocked', label: '独立运单 · 已入库',
+    relation: '买家另发退货运单', carrier: '示例快递',
+    outbound: 'DEMO-OUT-003', returnNo: 'DEMO-RET-003',
+    delivery: '退回已签收', received: true, inbound: true,
+    events: ['12月11日 15:10 · 买家寄出', '12月13日 11:20 · 退回已签收'],
+    note: '物流签收来自承运商，入库来自独立的仓库记录。',
+    conclusion: '物流与入库事实均已确认', explanation: '这两项核对已完成；退款、申诉等其他业务条件仍需另行判断。',
+  },
+];
+---
+<section class="evidence-lab" data-evidence-lab aria-label="多场景业务核对演示">
+  <div class="lab-heading"><strong>退货核对</strong><span>教学数据</span></div>
+  <div class="scene-controls" role="group" aria-label="选择退货场景">
+    {scenarios.map((scene, index) => <button type="button" data-scene={scene.id} aria-pressed={index === 0 ? 'true' : 'false'}>{scene.label}</button>)}
+  </div>
+  {scenarios.map((scene, index) => <div class="scene-panel" data-panel={scene.id} hidden={index !== 0}>
+    <div class="panel-header">
+      <div><span class="eyebrow">核对依据 · 物流与商品</span><strong>{scene.relation}</strong></div>
+      <span class:list={['status', scene.received ? 'confirmed' : 'pending']}>{scene.delivery}</span>
+    </div>
+    <div class="evidence-section">
+      <div class="section-heading"><strong>物流依据</strong><span>承运商记录</span></div>
+      <div class="tracking">
+        <div><small>卖家发货</small><strong>{scene.outbound}</strong></div>
+        <span class="connector" aria-hidden="true">→</span>
+        <div><small>退回物流</small><strong>{scene.returnNo}</strong></div>
+      </div>
+      <p class="explanation">{scene.note}</p>
+      <details>
+        <summary>查看物流轨迹 · {scene.carrier}</summary>
+        <ol class="events">
+          {scene.events.map(event => <li>{event}</li>)}
+        </ol>
+      </details>
+    </div>
+    <div class="evidence-section">
+      <div class="section-heading"><strong>退货商品</strong><span>仓库记录</span></div>
+      <div class="product">
+        <div class="product-name"><strong>无线键鼠套装 · 黑色</strong><small>教学商品 SKU-DEMO-01 · 1 件</small></div>
+        <span class:list={['status', scene.inbound ? 'confirmed' : 'pending']}>{scene.inbound ? '已入库' : '未入库'}</span>
+      </div>
+      <div class="fact-grid">
+        <div><small>物流签收</small><strong class:list={[scene.received ? 'confirmed-text' : 'pending-text']}>{scene.received ? '已确认' : '尚未签收'}</strong></div>
+        <div><small>商品入库</small><strong class:list={[scene.inbound ? 'confirmed-text' : 'pending-text']}>{scene.inbound ? '已确认' : '未确认入库'}</strong></div>
+      </div>
+    </div>
+    <div class="recommendation" aria-live="polite">
+      <span class="eyebrow">核对结论</span>
+      <strong>{scene.conclusion}</strong>
+      <p>{scene.explanation}</p>
+    </div>
+  </div>)}
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-evidence-lab]').forEach(lab => {
+    const buttons = [...lab.querySelectorAll<HTMLButtonElement>('[data-scene]')];
+    const panels = [...lab.querySelectorAll<HTMLElement>('[data-panel]')];
+    buttons.forEach(button => button.addEventListener('click', () => {
+      buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      panels.forEach(panel => { panel.hidden = panel.dataset.panel !== button.dataset.scene; });
+    }));
+  });
+</script>
+<style>
+  .evidence-lab{margin:1.5rem 0;padding:clamp(12px,2vw,24px);border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.6;box-shadow:0 8px 28px #1018280a}
+  .lab-heading,.panel-header,.section-heading,.product{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .lab-heading{margin-bottom:14px}.lab-heading strong{font-size:18px}.lab-heading span,.eyebrow,.section-heading span,small{font-size:12px;color:var(--muted)}
+  .scene-controls{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+  .scene-controls button{border:1px solid var(--line);border-radius:7px;padding:7px 11px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+  .scene-controls button[aria-pressed="true"]{color:#255a91;background:#e9f1fb;border-color:#a8c1e3;font-weight:650}
+  .scene-controls button:focus-visible,summary:focus-visible{outline:2px solid #537cae;outline-offset:2px}
+  .scene-panel{border:1px solid var(--line);border-radius:11px;overflow:hidden}.scene-panel[hidden]{display:none}
+  .panel-header{padding:15px;background:var(--paper-soft)}.panel-header>div,.product-name,.recommendation{display:grid;gap:3px}.panel-header>div>strong{font-size:16px}
+  .status{flex:none;padding:4px 8px;border-radius:5px;font-size:12px;font-weight:600;white-space:nowrap}
+  .confirmed{background:#e7f4eb;color:#20673d}.pending{background:#fff2e0;color:#90501a}
+  .evidence-section{padding:16px;border-top:1px solid var(--line)}.section-heading{margin-bottom:12px}
+  .tracking{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+  .tracking>div{display:grid;gap:3px;padding:10px;background:var(--paper-soft);border-radius:7px;overflow-wrap:anywhere}.tracking strong{font-size:13px;letter-spacing:.015em}.connector{color:var(--muted)}
+  .explanation,.recommendation p{margin:8px 0 0;font-size:13px;color:var(--muted)}details{margin-top:10px;font-size:13px}summary{cursor:pointer;color:var(--ink);font-weight:600}
+  .events{margin:8px 0 0;padding-left:23px;color:var(--muted)}.events li{margin:3px 0}
+  .product{justify-content:flex-start}.product-name{flex:1;min-width:0}.product-name strong{overflow-wrap:anywhere}
+  .fact-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.fact-grid>div{display:grid;gap:3px;padding:10px;border:1px solid var(--line);border-radius:7px}.confirmed-text{color:#207249}.pending-text{color:#9c5b25}
+  .recommendation{padding:15px;background:var(--paper-soft);border-top:1px solid var(--line)}.recommendation p{margin:0}
+  @media(max-width:480px){.panel-header{align-items:flex-start;flex-wrap:wrap}.tracking{grid-template-columns:1fr}.connector{transform:rotate(90deg);justify-self:center}.product{flex-wrap:wrap}.fact-grid{grid-template-columns:1fr}.evidence-section{padding:12px}}
+</style>

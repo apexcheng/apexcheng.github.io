@@ -1,0 +1,28 @@
+---
+title: "多场景业务核对面板"
+description: "以售后退货为例，展示如何在统一面板中核对不同业务路径、原始事实与处理建议。"
+date: 2026-12-17T16:30:00+08:00
+category: "视觉实验室"
+tags:
+  - "视觉设计"
+minutes: 3
+featured: false
+pinned: false
+archived: false
+draft: false
+private: false
+---
+
+import BusinessEvidencePanel from '../../../components/BusinessEvidencePanel.astro';
+
+同一个业务对象往往需要从多个来源核对。与其为每种场景重新设计页面，不如保持信息结构不变，只替换与当前情况有关的事实和说明。
+
+<BusinessEvidencePanel />
+
+这里有三个彼此独立的核对层次：
+
+- **物流依据**：原发货运单是否承担退回过程，还是另有独立退货运单。
+- **商品事实**：仓库是否已确认商品入库。承运商签收不能替代仓库入库记录。
+- **核对结论**：根据当前证据给出下一步建议；证据不足时保留未知，不自动判定业务完结。
+
+这套结构同样适用于 ERP 单据对照、库存到货核对和其他需要多来源证据的业务工作台。上面的商品、运单、轨迹和状态全部为虚构教学示例，不连接生产系统，也不执行实际业务操作。
