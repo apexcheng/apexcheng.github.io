@@ -1,6 +1,6 @@
 ---
 title: "轻量方案对比与表格结构图 Demo"
-description: "以工作簿方案为例，展示紧凑的双栏方案对比、文件与 Sheet 层级，以及带列坐标和功能分区的 Excel 结构示意图。"
+description: "以工作簿方案为例，展示紧凑的双栏方案对比、文件与 Sheet 层级，带列坐标和功能分区的 Excel 结构示意图，以及成对分组流程图。"
 date: 2026-11-30T16:36:00+08:00
 category: "视觉实验室"
 tags:
@@ -91,13 +91,47 @@ import { Sheet } from '@lucide/astro';
 
 这里表达的是工作表的**区域边界与列坐标**，而不是实际账单明细。合并显示的 A:D 和 I 以后只是示意区域，不代表真实工作簿需要合并单元格。
 
+## 03｜成对分组流程图
+
+当操作按固定顺序两两配对时，横向箭头表示组内关系，纵向箭头表示组间顺序。以下是自由打卡的教学示意，不代表完整考勤规则。
+
+<div class="paired-flow-lab" role="group" aria-label="六次打卡按顺序组成三组">
+  {[0, 1, 2].map(i => <div class="pfl-group">
+    <div class="pfl-row">
+      <span class="pfl-label">第{i+1}组</span>
+      <div class="pfl-node pfl-start"><strong>第{i*2+1}次点击</strong><span>上班卡</span></div>
+      <span class="pfl-arrow" aria-hidden="true">→</span>
+      <div class="pfl-node pfl-end"><strong>第{i*2+2}次点击</strong><span>下班卡</span></div>
+    </div>
+    {i !== 2 && <div class="pfl-next" aria-hidden="true">↓</div>}
+  </div>)}
+</div>
+
+颜色区分操作类型，行区分配对关系，编号明确先后顺序。适合展示成对事件、开始与结束、请求与响应等重复结构。
+
+<style>{`
+.paired-flow-lab { margin:14px 0 20px; padding:clamp(8px,2vw,16px); border:1px solid var(--line); border-radius:12px; }
+.paired-flow-lab .pfl-row { display:grid; grid-template-columns:42px minmax(0,1fr) 18px minmax(0,1fr); align-items:center; gap:8px; }
+.paired-flow-lab .pfl-label,.paired-flow-lab .pfl-arrow,.paired-flow-lab .pfl-next { color:var(--muted); font-size:13px; }
+.paired-flow-lab .pfl-node { text-align:center; border-radius:8px; padding:12px 4px; color:#182b21; line-height:1.5; }
+.paired-flow-lab .pfl-node strong,.paired-flow-lab .pfl-node span { display:block; }
+.paired-flow-lab .pfl-node strong { font-size:15px; }
+.paired-flow-lab .pfl-node span { font-size:13px; }
+.paired-flow-lab .pfl-start { background:#e8f3ec; }
+.paired-flow-lab .pfl-start span { color:#267344; }
+.paired-flow-lab .pfl-end { background:#eaf0fc; color:#19283f; }
+.paired-flow-lab .pfl-end span { color:#315eb4; }
+.paired-flow-lab .pfl-next { text-align:right; padding:8px 6px; }
+@media(max-width:420px) { .paired-flow-lab .pfl-row { grid-template-columns:34px minmax(0,1fr) 12px minmax(0,1fr); gap:4px; } .paired-flow-lab .pfl-node strong { font-size:13px; } }
+`}</style>
+
 ## 适用场景
 
 - 方案对比：将文件、模块、页面或目录结构放进并列面板，让差异直接可见。
 - 数据结构：用列坐标、浅色分区和少量示例记录解释 Excel 的清洗区、字段区、RAW 区。
 - 视觉风格：细边框、少量圆角、低饱和色、轻量标签；推荐结论放在内容附近，不额外增加装饰。
 
-这两种形式可以独立使用，也可以像上面的例子一样连续出现。示例的布局与样式保留在本篇 MDX 中，后续文章可按实际内容调整。
+这些形式可以独立使用，也可以像上面的例子一样连续出现。示例的布局与样式保留在本篇 MDX 中，后续文章可按实际内容调整。
 
 <style>{`
 .compact-structure-lab {

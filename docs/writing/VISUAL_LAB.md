@@ -19,7 +19,7 @@
 | `src/content/posts/visual-lab/timeline-interval-demo.mdx` | 同一时间轴、可调起止时间、区间交集与实时匹配结果 |
 | `src/content/posts/visual-lab/excel-table-data-linkage-demo.mdx` | Excel 双区结构、人员颜色编码、可编辑排班与班次统计联动 |
 | `src/content/posts/visual-lab/interactive-business-card-demo.mdx` | 可筛选的业务待办卡片，指标与明细联动、风险状态和截止时间 |
-| `src/content/posts/visual-lab/compact-plan-structure-demo.mdx` | 轻量双栏方案对比、文件与 Sheet 层级、Excel 列坐标与清洗区 / 字段区 / RAW 区结构示意 |
+| `src/content/posts/visual-lab/compact-plan-structure-demo.mdx` | 轻量双栏方案对比、文件与 Sheet 层级、Excel 列坐标与清洗区 / 字段区 / RAW 区结构示意、成对分组流程图 |
 | `src/content/posts/visual-lab/web-information-diagram-playbook.mdx` | 六种网页信息表达实景实验：多路径架构、泳道、注释型工程图、决策树、渐进披露和时序图；附数据新闻、交互教学与架构设计外部参考 |
 | `src/content/posts/visual-lab/user-backend-journey-map.mdx` | 用户动作与后台系统的双层流程 |
 | `src/content/posts/visual-lab/excel-formula-visual-patterns.mdx` | 公式参数映射、单函数案例和教学字号 |
