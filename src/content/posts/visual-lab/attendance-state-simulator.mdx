@@ -1,0 +1,22 @@
+---
+title: "业务状态与计算结果模拟"
+description: "通过打卡状态、时间滑块和实时指标，演示业务输入如何影响计算结果。"
+date: 2026-12-17T15:52:00+08:00
+category: "视觉实验室"
+tags:
+  - "视觉设计"
+minutes: 2
+featured: false
+pinned: false
+archived: false
+draft: false
+private: false
+---
+
+import AttendanceStateSimulator from '../../../components/AttendanceStateSimulator.astro';
+
+改变业务输入，直接观察计算结果，比静态列举公式更容易理解状态与指标之间的关系。
+
+<AttendanceStateSimulator />
+
+本例使用教学数据：固定排班 10:30–14:00，应出勤 210 分钟。两次打卡齐全时，实出勤取打卡区间与排班区间的交集；缺卡时实出勤暂按零展示。迟到、早退分别根据已有打卡计算。这是简化教学模型，不代表生产考勤规则。

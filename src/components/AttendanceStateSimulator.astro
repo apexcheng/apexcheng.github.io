@@ -1,0 +1,48 @@
+<section class="attendance-lab" data-attendance-lab>
+  <strong>考勤计算模拟</strong>
+  <p>固定排班：10:30–14:00，应出勤 210 分钟</p>
+  {['上班','下班'].map((name,i)=><div class="att-control">
+    <label><input type="checkbox" data-present={i} checked /> 有{name}卡 <output data-clock={i}>{i===0?'10:40':'13:50'}</output></label>
+    <input type="range" data-offset={i} min="-60" max={i===0?120:60} step="5" value={i===0?10:-10} aria-label={name+'时间偏移'} />
+    <div class="att-scale"><span>{i===0?'提前60分':'早退60分'}</span><span>准时</span><span>{i===0?'迟到120分':'延迟60分'}</span></div>
+  </div>)}
+  <svg viewBox="0 0 360 105" role="img" aria-label="排班和打卡时间区间">
+    <text x="4" y="26">排班</text><text x="4" y="72">打卡</text>
+    <rect x="100" y="8" width="168" height="28" rx="5" fill="#64748b"/>
+    <text x="184" y="26" text-anchor="middle" style="fill:white">10:30–14:00</text>
+    <path d="M100 36V96 M268 36V96" stroke="currentColor" opacity=".35" stroke-dasharray="4 4"/>
+    <rect data-punch-bar x="108" y="54" width="152" height="28" rx="5" fill="#169c50"/>
+    <circle data-punch-point="0" cy="68" r="5" fill="#2563eb" visibility="hidden"/>
+    <circle data-punch-point="1" cy="68" r="5" fill="#2563eb" visibility="hidden"/>
+  </svg>
+  <div class="att-metrics" aria-live="polite">
+    {['应出勤','实出勤','缺出勤','迟到','早退','缺卡'].map((name,i)=><div><small>{name}</small><strong data-metric={i}>{[210,190,20,10,10,0][i]}{i===5?'次':'分'}</strong></div>)}
+  </div>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-attendance-lab]').forEach(lab=>{
+    const present=Array.from(lab.querySelectorAll<HTMLInputElement>('[data-present]'));
+    const offsets=Array.from(lab.querySelectorAll<HTMLInputElement>('[data-offset]'));
+    const fmt=(n:number)=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+    const x=(n:number)=>100+(n-630)*.8;
+    function render(){
+      const a=630+Number(offsets[0].value), b=840+Number(offsets[1].value);
+      const p=present.map(v=>v.checked);
+      offsets.forEach((v,i)=>{v.disabled=!p[i];lab.querySelector('[data-clock="'+i+'"]')!.textContent=p[i]?fmt(i===0?a:b):'未打卡';});
+      const actual=p.every(Boolean)?Math.max(0,Math.min(840,b)-Math.max(630,a)):0;
+      const vals=[210,actual,210-actual,p[0]?Math.max(0,a-630):0,p[1]?Math.max(0,840-b):0,p.filter(v=>!v).length];
+      vals.forEach((v,i)=>lab.querySelector('[data-metric="'+i+'"]')!.textContent=v+(i===5?'次':'分'));
+      const bar=lab.querySelector('[data-punch-bar]')!;
+      bar.setAttribute('x',String(x(a)));bar.setAttribute('width',String(Math.max(0,x(b)-x(a))));bar.setAttribute('visibility',p.every(Boolean)&&b>=a?'visible':'hidden');
+      p.forEach((v,i)=>{const point=lab.querySelector('[data-punch-point="'+i+'"]')!;point.setAttribute('cx',String(x(i===0?a:b)));point.setAttribute('visibility',v&&(!p.every(Boolean)||b<a)?'visible':'hidden');});
+    }
+    [...present,...offsets].forEach(el=>el.addEventListener('input',render));render();
+  });
+</script>
+<style>
+.attendance-lab{margin:16px 0;padding:clamp(12px,3vw,24px);border:1px solid var(--line);border-radius:14px;color:var(--ink);background:var(--paper);font-size:14px}
+.attendance-lab p{font-size:12px;color:var(--muted);margin:6px 0 18px}
+.att-control{margin:14px 0}.att-control label{display:flex;align-items:center;gap:7px}.att-control output{margin-left:auto;font-weight:700}.att-control input[type=range]{width:100%;accent-color:#64748b;margin:8px 0}.att-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.attendance-lab svg{width:100%;height:auto;margin:14px 0;overflow:visible}.attendance-lab svg text{font-size:12px;fill:currentColor}
+.att-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:1px solid var(--line);padding-top:14px}.att-metrics small,.att-metrics strong{display:block}.att-metrics small{color:var(--muted);font-size:12px}.att-metrics strong{font-size:19px;font-variant-numeric:tabular-nums}.att-metrics [data-metric="1"]{color:#169c50}.att-metrics [data-metric="2"]{color:#dc4444}
+</style>

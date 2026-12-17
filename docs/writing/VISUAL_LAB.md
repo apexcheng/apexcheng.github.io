@@ -16,6 +16,7 @@
 
 | 文件 | 用途 |
 | --- | --- |
+| `src/content/posts/visual-lab/attendance-state-simulator.mdx` | 打卡状态、时间滑块、区间图与多指标实时计算 |
 | `src/content/posts/visual-lab/candidate-matching-matrix-demo.mdx` | 两组对象的候选关系矩阵、匹配状态及判断依据 |
 | `src/content/posts/visual-lab/timeline-interval-demo.mdx` | 同一时间轴、可调起止时间、区间交集与实时匹配结果 |
 | `src/content/posts/visual-lab/excel-table-data-linkage-demo.mdx` | Excel 双区结构、人员颜色编码、可编辑排班与班次统计联动 |
