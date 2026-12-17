@@ -13,6 +13,7 @@ draft: false
 private: false
 ---
 
+import IntervalBoundaryExamples from '../../../components/IntervalBoundaryExamples.astro';
 import TimelineIntervalDemo from '../../../components/TimelineIntervalDemo.astro';
 
 两段时间是否重叠、重叠了多久，用同一条时间轴展示，比单独比较起止时间更容易理解。
@@ -24,3 +25,10 @@ import TimelineIntervalDemo from '../../../components/TimelineIntervalDemo.astro
 重叠时长 = max(0, min(两个结束时间) − max(两个开始时间))。没有重叠则不匹配，重叠时长相同且大于零则待判断。
 
 这是使用虚构时间数据的教学演示，不代表生产考勤系统的完整匹配规则。同样的图示可用于任务时间窗、活动有效期、资源占用等区间关系。
+
+
+## 七种时间区间交集场景
+
+以下教学示例使用同一交集计算规则，分别展示无交集、部分覆盖、完全覆盖、多班次与跨午夜。相邻但不重叠的区间交集为零；跨午夜时将次日时间放在连续时间轴上计算。
+
+<IntervalBoundaryExamples />

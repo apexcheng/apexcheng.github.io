@@ -1,0 +1,41 @@
+---
+const cases = [
+ {name:'完全在排班之外', shifts:[[10,14]], leave:[9,10]},
+ {name:'覆盖班次开始', shifts:[[10,14]], leave:[9,11]},
+ {name:'覆盖班次结束', shifts:[[10,14]], leave:[13,15]},
+ {name:'位于班次中间', shifts:[[10,14]], leave:[11,12]},
+ {name:'覆盖整个班次', shifts:[[10,14]], leave:[9,15]},
+ {name:'横跨多个班次', shifts:[[9,12],[13,16]], leave:[11,14]},
+ {name:'跨午夜排班', shifts:[[22,27]], leave:[25,27]},
+];
+---
+<section class="boundary-examples">
+  <div class="legend"><span>🔵 排班</span><span>🟠 事假</span><span>🟢 有效交集</span></div>
+  {cases.map((item,i)=>{
+    const base=i===6?20:8;
+    const x=(n:number)=>55+(n-base)*37;
+    const overlaps=item.shifts.map(s=>[Math.max(s[0],item.leave[0]),Math.min(s[1],item.leave[1])]).filter(s=>s[1]>s[0]);
+    const minutes=overlaps.reduce((sum,s)=>sum+(s[1]-s[0])*60,0);
+    return <div class="example">
+      <div class="heading"><strong>{String(i+1).padStart(2,'0')} {item.name}</strong><span>{minutes} 分钟</span></div>
+      <svg viewBox="0 0 365 116" role="img" aria-label={item.name+'，有效交集'+minutes+'分钟'}>
+        {Array.from({length:9},(_,j)=><g><text x={x(base+j)} y="13" text-anchor="middle">{String((base+j)%24).padStart(2,'0')}:00</text><line x1={x(base+j)} x2={x(base+j)} y1="20" y2="112" stroke="currentColor" opacity=".12"/></g>)}
+        {['排班','事假','交集'].map((label,j)=><text x="3" y={39+j*29}>{label}</text>)}
+        {item.shifts.map(s=><rect x={x(s[0])} y="23" width={(s[1]-s[0])*37} height="23" rx="4" fill="#6384c3"/>)}
+        <rect x={x(item.leave[0])} y="52" width={(item.leave[1]-item.leave[0])*37} height="23" rx="4" fill="#dfa34b"/>
+        {overlaps.map(s=><rect x={x(s[0])} y="81" width={(s[1]-s[0])*37} height="23" rx="4" fill="#399878"/>)}
+        {!minutes&&<text x="203" y="96" text-anchor="middle" opacity=".6">无交集</text>}
+        {i===6&&<line x1={x(24)} x2={x(24)} y1="20" y2="112" stroke="currentColor" stroke-dasharray="3 3" opacity=".5"/>}
+      </svg>
+      {i===5&&<small>事假180分钟，扣除班次之间60分钟的休息时间，有效交集120分钟。</small>}
+      {i===6&&<small>排班从当天22:00延续至次日03:00，事假发生在次日01:00–03:00。</small>}
+    </div>;
+  })}
+</section>
+<style>
+.boundary-examples{border:1px solid var(--line);border-radius:12px;padding:clamp(10px,2vw,20px);margin:16px 0}
+.legend,.heading{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+.legend{justify-content:flex-start;color:var(--muted);margin-bottom:12px}
+.example{padding:14px 0}.example+.example{border-top:1px solid var(--line)}
+.heading span{color:#399878;font-weight:650}.example svg{display:block;width:100%;max-width:720px;margin:8px auto}.example svg text{font-size:10px;fill:currentColor}.example small{color:var(--muted);font-size:12px}
+</style>
