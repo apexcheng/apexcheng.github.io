@@ -17,14 +17,91 @@ private: false
 
 <div class="matching-matrix-lab">
   <div class="mml-label">排班记录</div>
-  <table><thead><tr><th>排班</th><th>开始</th><th>结束</th></tr></thead><tbody><tr><td>排班1</td><td>10:30</td><td>14:00</td></tr><tr><td>排班2</td><td>17:30</td><td>21:00</td></tr></tbody></table>
+  <table>
+<thead>
+<tr>
+<th>排班</th>
+<th>开始</th>
+<th>结束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>排班1</td>
+<td>10:30</td>
+<td>14:00</td>
+</tr>
+<tr>
+<td>排班2</td>
+<td>17:30</td>
+<td>21:00</td>
+</tr>
+</tbody>
+</table>
   <div class="mml-label">打卡记录</div>
-  <table><thead><tr><th>打卡组</th><th>上班</th><th>下班</th></tr></thead><tbody><tr><td>第1组</td><td>10:26</td><td>14:06</td></tr><tr><td>第2组</td><td>17:24</td><td>21:03</td></tr></tbody></table>
+  <table>
+<thead>
+<tr>
+<th>打卡组</th>
+<th>上班</th>
+<th>下班</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第1组</td>
+<td>10:26</td>
+<td>14:06</td>
+</tr>
+<tr>
+<td>第2组</td>
+<td>17:24</td>
+<td>21:03</td>
+</tr>
+</tbody>
+</table>
   <div class="mml-heading">计算候选匹配关系</div>
-  <table class="mml-matrix" aria-label="排班与打卡候选关系"><thead><tr><th scope="col">排班</th><th scope="col">第1组打卡</th><th scope="col">第2组打卡</th></tr></thead><tbody>
-    <tr><th scope="row">排班1</th><td><div class="mml-valid"><strong>4 分钟</strong><span>可以匹配</span></div></td><td><div class="mml-invalid"><strong>不匹配</strong><span>没有重叠</span></div></td></tr>
-    <tr><th scope="row">排班2</th><td><div class="mml-invalid"><strong>不匹配</strong><span>没有重叠</span></div></td><td><div class="mml-valid"><strong>6 分钟</strong><span>可以匹配</span></div></td></tr>
-  </tbody></table>
+  <table class="mml-matrix" aria-label="排班与打卡候选关系">
+<thead>
+<tr>
+<th scope="col">排班</th>
+<th scope="col">第1组打卡</th>
+<th scope="col">第2组打卡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">排班1</th>
+<td>
+<div class="mml-valid">
+<strong>4 分钟</strong>
+<span>可以匹配</span>
+</div>
+</td>
+<td>
+<div class="mml-invalid">
+<strong>不匹配</strong>
+<span>没有重叠</span>
+</div>
+</td>
+</tr>
+<tr>
+<th scope="row">排班2</th>
+<td>
+<div class="mml-invalid">
+<strong>不匹配</strong>
+<span>没有重叠</span>
+</div>
+</td>
+<td>
+<div class="mml-valid">
+<strong>6 分钟</strong>
+<span>可以匹配</span>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
   <div class="mml-label">数值表示开始时间的绝对偏差，不是重叠时长。</div>
 </div>
 
